@@ -189,7 +189,7 @@ function card(title,big,unit,body,src,cls){
   return '<section class="card'+(cls?" "+cls:"")+'"><h2>'+title+'</h2><div class="big">'+big+(unit?"<small>"+unit+"</small>":"")+"</div>"+(body||"")+'<div class="src">'+(src||SRC)+"</div></section>";
 }
 function screen(headline,cards){
-  var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:cap(goalName(D.goal.distanceKm)),year:"Year review",settings:"Settings",recovery:"Recovery"}[current];
+  var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:cap(goalName(D.goal.distanceKm)),year:"Year review",settings:"Settings",insights:"Insights",recovery:"Recovery"}[current];
   var marked=headline.replace(/(\d+(?:\.\d+)?(?: km)?)(?![\d.]| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g,"<b>$1</b>");
   return '<div class="screen"><header class="head"><p class="eyebrow">'+label+"</p><h1>"+marked+'</h1></header><div class="grid">'+cards.join("")+"</div></div>";
 }
@@ -378,7 +378,7 @@ function analysis(){
   var total=S[S.length-1][0],paces=[],alts=S.map(function(s){return [s[0]/1000,s[2]];});
   S.forEach(function(s){var a=Math.max(0,s[0]-150),b=Math.min(total,s[0]+150),dt=at(S,b,1)-at(S,a,1);if(b>a&&dt>0)paces.push([s[0]/1000,dt/(b-a)*1000]);});
   var splits=[];
-  for(var d=0;d<total-50;d+=1000){var e=Math.min(total,d+1000),sec=at(S,e,1)-at(S,d,1);splits.push({n:splits.length+1,len:e-d,sec:sec,pace:sec/(e-d)*1000,up:at(S,e,2)-at(S,d,2)});}
+  for(var d=0;d<total-50;d+=1000){var e=Math.min(total,d+1000),sec=at(S,e,1)-at(S,d,1);var flat=0;for(var c=d;c<e;c+=100){var c2=Math.min(e,c+100);flat+=(c2-c)*gradeFactor((at(S,c2,2)-at(S,c,2))/Math.max(1,c2-c));}splits.push({n:splits.length+1,len:e-d,sec:sec,pace:sec/(e-d)*1000,gap:sec/flat*1000,up:at(S,e,2)-at(S,d,2)});}
   var full=splits.filter(function(s){return s.len>999;});
   var half=total/2,p1=at(S,half,1)/half*1000,p2=(S[S.length-1][1]-at(S,half,1))/(total-half)*1000,diff=p2-p1;
   var xf=function(v){return v.toFixed(1)+" km";};
@@ -400,8 +400,8 @@ function analysis(){
   cards.push(card("Elevation",Math.round(r.gain),"m gained",line(alts,{yfmt:function(v){return Math.round(v)+" m";},xfmt:xf,color:"var(--easy)",tip:function(p){return xf(p[0])+"\n"+p[1]+" m";}}),SS));
   cards.push(card("First half against second half",(diff>0?"+":"-")+Math.round(Math.abs(diff))+" s","per km "+(diff>0?"slower":"faster"),'<p class="note">First half '+clock(p1)+" /km, second half "+clock(p2)+" /km (calculated from the stream).</p>",SS));
   var fast=Math.min.apply(null,full.map(function(s){return s.pace;})),slow=Math.max.apply(null,full.map(function(s){return s.pace;}));
-  var rows=splits.map(function(s){return "<tr><td>"+(s.len>999?s.n:(s.len/1000).toFixed(2)+" km")+"</td><td>"+'<div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.round(Math.min(1,fast/s.pace)*100)+'%"></div></td><td class="n">'+clock(s.pace)+' /km</td><td class="n">'+(Math.round(s.up)>0?"+":"")+Math.round(s.up)+" m</td></tr>";}).join("");
-  cards.push(card("Kilometre splits",clock(fast),"fastest full km",'<div class="scroll"><table><tr><th>Km</th><th style="width:50%">Speed</th><th class="n">Pace</th><th class="n">Elevation</th></tr>'+rows+'</table></div><p class="note">Slowest full km: '+clock(slow)+" /km. Splits are calculated from the stream.</p>",SS,"wide"));
+  var rows=splits.map(function(s){return "<tr><td>"+(s.len>999?s.n:(s.len/1000).toFixed(2)+" km")+"</td><td>"+'<div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.round(Math.min(1,fast/s.pace)*100)+'%"></div></td><td class="n">'+clock(s.pace)+' /km</td><td class="n">'+clock(s.gap)+'</td><td class="n">'+(Math.round(s.up)>0?"+":"")+Math.round(s.up)+" m</td></tr>";}).join("");
+  cards.push(card("Kilometre splits",clock(fast),"fastest full km",'<div class="scroll"><table><tr><th>Km</th><th style="width:50%">Speed</th><th class="n">Pace</th><th class="n">Flat pace</th><th class="n">Elev.</th></tr>'+rows+'</table></div><p class="note">Slowest full km: '+clock(slow)+" /km. Splits are calculated from the stream. Flat pace estimates what the same effort would give on level ground.</p>",SS,"wide"));
   if(hr<0)cards.push('<p class="note wide">No heart rate was recorded for this run in Strava, so heart rate, zones and drift are not shown. '+stravaLink(r.id)+"</p>");
   cards.unshift(picker());
   return screen("Your "+km(r.distance)+" km run on "+fd(r.t)+" was "+Math.round(Math.abs(diff))+" seconds per km "+(diff>0?"slower":"faster")+" in its second half.",cards);
@@ -432,9 +432,9 @@ function halfScreen(){
     cards.push(card(D.bestFrom?"Best efforts, latest "+D.bestFrom+" runs":"Best efforts, "+year,clock(ten.seconds),ten.label,'<div class="scroll"><table><tr><th>Distance</th><th class="n">Time</th><th class="n">Pace</th><th class="n">Date</th></tr>'+D.bestEfforts.map(function(b){var m={"400 m":400,"1 km":1000,"1 mile":1609.34,"5 km":5000,"10 km":10000,"Half marathon":21097.5}[b.label];return "<tr><td>"+b.label+'</td><td class="n">'+clock(b.seconds)+'</td><td class="n">'+(m?clock(b.seconds/m*1000)+" /km":"-")+'</td><td class="n"><a href="https://www.strava.com/activities/'+b.id+'" target="_blank" rel="noopener">'+fd(day(b.date))+"</a></td></tr>";}).join("")+"</table></div>",D.bestFrom?"Source: Strava best efforts from your latest "+D.bestFrom+" runs":"Source: Strava best efforts"));
   }
   if(D.plan&&D.plan.length){
-    var rows=D.plan.map(function(w){var t=sum(w.sessions,function(s){return s.km;});return '<tr><th colspan="3">Week of '+fd(day(w.weekStart))+": "+t+" km</th></tr>"+w.sessions.map(function(s){return "<tr><td>"+fdw(day(s.date))+"</td><td><b>"+esc(s.type)+'</b><br><span class="note">'+esc(s.note)+'</span></td><td class="n">'+s.km+" km</td></tr>";}).join("");}).join("");
-    var peak=sum(D.plan[D.plan.length-1].sessions,function(s){return s.km;});
-    cards.push(card("Suggested weekly plan",peak,"km a week by week "+D.plan.length,'<span class="tag">Suggestion, not coaching advice</span><div class="scroll"><table>'+rows+'</table></div><p class="note">Builds toward your '+D.goal.weeklyKm+" km target on "+D.goal.runDays.join(", ")+"."+(D.goal.distanceKm>22.5?" Four weeks is only the start of a "+goalName(D.goal.distanceKm)+" build.":"")+" Skip or shorten a session if something hurts.</p>","Source: suggested from your recent Strava distances","wide"));
+    var rows=D.plan.map(function(w){var t=sum(w.sessions,function(s){return s.km;});return '<tr><th colspan="3">Week of '+fd(day(w.weekStart))+": "+t+" km"+(w.label?", "+w.label.toLowerCase():"")+"</th></tr>"+w.sessions.map(function(s){return "<tr><td>"+fdw(day(s.date))+"</td><td><b>"+esc(s.type)+'</b><br><span class="note">'+esc(s.note)+'</span></td><td class="n">'+s.km+" km</td></tr>";}).join("");}).join("");
+    var peak=Math.max.apply(null,D.plan.map(function(w){return sum(w.sessions,function(s){return s.km;});}));
+    cards.push(card("Suggested weekly plan",peak,"km in the biggest of "+D.plan.length+" weeks",'<span class="tag">Suggestion, not coaching advice</span><div class="scroll" style="max-height:420px;overflow:auto"><table>'+rows+'</table></div><p class="note">'+(D.goal.raceDate?"Runs to your race date with a lighter week every fourth week and a taper. ":"Add a race date in Settings for a plan up to race day. ")+'Builds toward your '+D.goal.weeklyKm+" km target on "+D.goal.runDays.join(", ")+"."+(D.goal.distanceKm>22.5?" Check a "+goalName(D.goal.distanceKm)+" build with a coach or a proven plan.":"")+" Skip or shorten a session if something hurts.</p>","Source: suggested from your recent Strava distances","wide"));
   }
   return screen("Your longest run is "+L.toFixed(1)+" km, "+(L<goal?(goal-L).toFixed(1)+" km short of the "+goalName(goal)+" distance.":"past the "+goalName(goal)+" distance."),cards);
 }
@@ -480,6 +480,62 @@ function recovery(){
   return screen("Recovery from "+fd(day(rows[0].date))+" to "+fd(day(rows[rows.length-1].date))+".",cards);
 }
 
+/* ---- insights: readiness, fitness and fatigue, race estimates ---- */
+/* Extra effort of running uphill or downhill compared with flat (Minetti's cost of running) */
+function gradeFactor(i){i=Math.max(-.3,Math.min(.3,i));return (155.4*Math.pow(i,5)-30.4*Math.pow(i,4)-43.3*Math.pow(i,3)+46.3*i*i+19.5*i+3.6)/3.6;}
+function bestFor(label){return D.bestEfforts.filter(function(b){return b.label===label;})[0];}
+function estimateBase(){
+  var ten=bestFor("10 km"),five=bestFor("5 km");
+  return ten?{km:10,sec:ten.seconds,label:"10 km"}:five?{km:5,sec:five.seconds,label:"5 km"}:null;
+}
+function predict(base,km){return base.sec*Math.pow(km/base.km,1.06);}
+function fitness(){
+  var base=estimateBase();
+  if(!base||!runs.length)return null;
+  var threshold=base.km*1000/base.sec*(base.km===10?.97:.93),load={};
+  runs.forEach(function(r){
+    if(!r.moving)return;
+    var i=Math.min(1.15,r.distance/r.moving/threshold);
+    load[r.t]=(load[r.t]||0)+r.moving/3600*i*i*100;
+  });
+  var ctl=0,atl=0,out=[];
+  for(var t=runs[0].t;t<=now;t+=DAY){
+    var v=load[t]||0;
+    ctl+=(v-ctl)/42;atl+=(v-atl)/7;
+    out.push([t,ctl,atl]);
+  }
+  return out;
+}
+function insightsScreen(){
+  var G=D.goal.distanceKm,name=goalName(G),cards=[];
+  var needLong=G<=5?6:G<=10?10:G<=22.5?18:G<=43?30:G<=50?32:35;
+  var needWeek=G<=5?15:G<=10?25:G<=22.5?35:G<=43?55:G<=50?60:70;
+  var long8=runs.filter(function(r){return r.t>now-56*DAY;}).reduce(function(a,r){return Math.max(a,r.distance/1000);},0);
+  var week4=[1,2,3,4].reduce(function(n,i){return n+sum(weekRuns(thisWeek-i*7*DAY),dist);},0)/4000;
+  var base=estimateBase(),target=parseTime(D.goal.goalTime,G);
+  var checks=[["Longest run, last 8 weeks",long8,needLong,long8.toFixed(1)+" of "+needLong+" km"],["Weekly distance, last 4 weeks",week4,needWeek,week4.toFixed(1)+" of "+needWeek+" km"]];
+  if(target&&base&&G<=43){var est=predict(base,G);checks.push(["Speed for your target",target,est,"estimate "+clock(est)+", target "+clock(target)]);}
+  var ready=checks.filter(function(c){return c[1]>=c[2];}).length;
+  cards.push(card("Race readiness, "+name,ready+" of "+checks.length,"checks met",checks.map(function(c){
+    return '<div><p class="note">'+c[0]+": "+c[3]+(c[1]>=c[2]?" (met)":"")+'</p><div class="meter"><div style="width:'+Math.round(Math.min(1,c[1]/c[2])*100)+'%"></div></div></div>';
+  }).join("")+'<p class="note">The distance levels are common rules of thumb, not coaching advice.</p>',"Source: Strava runs (calculated)","wide"));
+  var f=fitness();
+  if(f&&f.length>13){
+    var view=f.slice(-120),last=f[f.length-1],form=Math.round(last[1]-last[2]);
+    var xf=function(v){return fd(v);};
+    var tip=function(label){return function(q){return fd(q[0])+"\n"+label+" "+Math.round(q[1]);};};
+    var mood=form>5?"You are fresh.":form>=-10?"You are balanced between training and rest.":"You are carrying fatigue, so keep the next runs easy.";
+    cards.push(card("Fitness",Math.round(last[1]),"estimated score",line(view.map(function(q){return [q[0],q[1]];}),{yfmt:Math.round,xfmt:xf,tip:tip("Fitness")})+'<p class="note">Your training over about six weeks. Higher means you have been doing more.</p>',"Source: estimate from run pace and time"));
+    cards.push(card("Fatigue",Math.round(last[2]),"estimated score",line(view.map(function(q){return [q[0],q[2]];}),{yfmt:Math.round,xfmt:xf,color:"var(--int)",tip:tip("Fatigue")})+'<p class="note">Your training over about one week. Form (fitness minus fatigue) is '+(form>0?"+":"")+form+". "+mood+"</p>","Source: estimate from run pace and time"));
+  }
+  if(base){
+    var rows=[5,10,21.1,42.2].map(function(k){var t=predict(base,k);return "<tr><td>"+cap(goalName(k))+'</td><td class="n">'+clock(t)+'</td><td class="n">'+clock(t/k)+" /km</td></tr>";}).join("");
+    cards.push(card("Race time estimates",clock(predict(base,Math.min(G,42.2))),cap(goalName(Math.min(G,42.2))),'<div class="scroll"><table><tr><th>Distance</th><th class="n">Time</th><th class="n">Pace</th></tr>'+rows+'</table></div><p class="note">From your '+base.label+" best of "+clock(base.sec)+". Longer distances are only realistic once you have trained for them.</p>","Source: estimate (Riegel formula)","wide"));
+  }
+  var head=ready===checks.length?"You meet every readiness check for the "+name+".":"You meet "+ready+" of "+checks.length+" readiness checks for the "+name+".";
+  return screen(head,cards);
+}
+
 /* ---- settings (signed-in visitors); choices stay in this browser ---- */
 function timeChips(km){
   var list=km<=5?["20:00","25:00","30:00"]:km<=10?["45:00","50:00","60:00"]:km<=22.5?["1:30:00","1:45:00","2:00:00"]:km<=43?["3:30:00","4:00:00","4:30:00"]:km<=50?["5:00:00","6:00:00"]:[];
@@ -506,6 +562,7 @@ var SCREENS=[
   ["half","Goal",halfScreen,'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'],
   ["year","Year",yearScreen,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']
 ];
+SCREENS.splice(3,0,["insights","Insights",insightsScreen,'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>']);
 if(live)SCREENS.push(["settings","Settings",settingsScreen,'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']);
 if(D.recovery&&D.recovery.length)SCREENS.push(["recovery","Recovery",recovery,'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);
 var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),current;
@@ -591,6 +648,7 @@ function welcome(problem){
 }
 
 /* a suggested four weeks, built from the runner's own recent distances */
+window.buildPlan=plan;
 function plan(data){
   var DAY=864e5,order=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],g=data.goal;
   var today=Date.parse(data.pulled),week=today-((new Date(today).getUTCDay()+6)%7)*DAY;
@@ -608,9 +666,22 @@ function plan(data){
   var total=types.reduce(function(n,t){return n+share[t];},0);
   /* longest suggested training run for the chosen race distance */
   var G=g.distanceKm,maxLong=G<=5?8:G<=10?13:G<=22.5?19:G<=43?32:G<=50?35:40;
-  return [0,1,2,3].map(function(i){
-    var w=week+i*7*DAY,km=start+(g.weeklyKm-start)*i/3;
-    return {weekStart:new Date(w).toISOString().slice(0,10),sessions:days.map(function(d,j){
+  var race=g.raceDate?Date.parse(g.raceDate):0,toRace=race>=today?Math.floor((race-week)/(7*DAY))+1:0;
+  var count=toRace?Math.min(20,toRace):4,level=start,list=[];
+  var lastWeek=runs.filter(function(a){var t=Date.parse(a.start.slice(0,10));return t>=week-7*DAY&&t<week;}).reduce(function(n,a){return n+a.distance;},0)/1000;
+  if(avg&&lastWeek>avg*1.3)level=start=Math.max(5,start*.85); /* ease off after a big jump */
+  for(var n=0;n<count;n++)list.push(n);
+  return list.map(function(i){
+    var w=week+i*7*DAY,km,light="",left=toRace?toRace-1-i:99;
+    if(!toRace)km=start+(g.weeklyKm-start)*i/3;
+    else{
+      if(i)level=Math.min(Math.max(g.weeklyKm,start),level*1.1);
+      km=level;
+      if(left===0){km=level*.5;light="Race week";}
+      else if(left===1){km=level*.7;light="Taper";}
+      else if(i%4===3){km=level*.8;light="Lighter week";}
+    }
+    return {weekStart:new Date(w).toISOString().slice(0,10),label:light,sessions:days.filter(function(d){return !race||w+order.indexOf(d)*DAY<race;}).map(function(d,j){
       var t=types[j],k=Math.round(km*share[t]/total);
       if(t==="Long run")k=Math.min(k,Math.round(longest+i+1),maxLong);
       return {date:new Date(w+order.indexOf(d)*DAY).toISOString().slice(0,10),type:t,km:Math.max(2,k),note:notes[t]};
