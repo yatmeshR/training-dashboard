@@ -127,10 +127,8 @@ body.signed-out main{padding-left:32px}
 @media (max-width:760px){body.signed-out main{padding-left:14px}}
 /* phase 3 */
 main{max-width:980px}
-#gear{position:absolute;top:18px;right:18px;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;z-index:4}
+#gear{margin-top:auto}
 #gear[hidden]{display:none}
-#gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.head{padding-right:52px}
 .hero{margin-bottom:14px}
 .hero .big{font-size:60px}
 .pill{align-self:flex-start;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:800;color:#0d0e10}
@@ -185,12 +183,12 @@ button.run{cursor:pointer}
 .info{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
 .info[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .card h2{padding-right:30px}
-@media (max-width:760px){#gear{top:14px;right:14px}.hero .big{font-size:52px}}
+@media (max-width:760px){#gear{margin-top:0}.hero .big{font-size:52px}}
 </style>
 </head>
 <body>
 <nav aria-label="Screens"></nav>
-<button type="button" id="gear" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+<button type="button" id="gear" data-go="settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 <main><div id="view"></div><footer></footer></main>
 <div id="tip" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#4A6FE0"/></linearGradient></defs></svg>
@@ -797,6 +795,7 @@ if(D.recovery&&D.recovery.length){PAGES.recovery=recovery;TABS.push(["recovery",
 var OLD={half:"progress",year:"progress",insights:"progress"};
 var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),gear=document.getElementById("gear"),current;
 nav.innerHTML=TABS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[2]+"</svg>"+s[1]+"</button>";}).join("");
+nav.appendChild(gear); /* sits at the bottom of the sidebar, last in the phone tab bar */
 function show(){
   var id=location.hash.slice(1);
   if(OLD[id]){progressTab=id==="year"?"year":"goal";id=OLD[id];}
@@ -810,7 +809,6 @@ function show(){
 }
 function redraw(){var y=window.scrollY;show();window.scrollTo(0,y);}
 nav.addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.go;});
-gear.addEventListener("click",function(){location.hash="settings";});
 view.addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.week){planOffset+=+b.dataset.week;redraw();}
