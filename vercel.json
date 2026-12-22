@@ -20,6 +20,17 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "training-dashboard-zeta-one.vercel.app"
+        }
+      ],
+      "destination": "https://pacepulse-run.vercel.app/",
+      "permanent": false
+    },
+    {
       "source": "/:path*",
       "has": [
         {
