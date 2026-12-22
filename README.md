@@ -11,7 +11,7 @@ A running dashboard on the way to a half marathon. Each visitor connects their o
    - `APP_URL`, for example `https://pacepulse-run.vercel.app`
 3. Deploy with `vercel deploy --prod`.
 
-A new Strava app allows one athlete. Raise the limit on the same settings page to invite others; above 10 needs Strava's review. Strava also requires its official "Connect with Strava" button: https://developers.strava.com/guidelines/
+A new Strava app allows one athlete. Raise the limit on the same settings page to invite others; above 10 needs Strava's review. The sign-in button (`connect-with-strava.svg`) is Strava's official asset; do not modify it: https://developers.strava.com/guidelines/
 
 ## How data is handled
 

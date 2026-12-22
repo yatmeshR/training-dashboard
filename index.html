@@ -109,7 +109,8 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 .welcome ul{padding-left:18px;color:var(--mute)}
 .btn{display:inline-block;align-self:flex-start;border:0;border-radius:12px;padding:12px 20px;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;background:var(--accent);color:#0B1020}
 .btn:hover{text-decoration:none;filter:brightness(1.08)}
-.btn.strava{background:#FC5200;color:#fff}
+.strava-connect{align-self:flex-start;line-height:0;border-radius:6px}
+.strava-connect img{height:48px;width:auto}
 .btn.quiet{background:transparent;color:var(--text);border:1px solid var(--line)}
 .alert{border:1px solid var(--tempo);border-radius:12px;padding:12px 14px;color:var(--text)!important}
 form{display:flex;flex-direction:column;gap:14px}
@@ -474,7 +475,7 @@ function message(title,text,button){
   document.body.classList.add("signed-out");
   view.innerHTML='<div class="welcome"><p class="eyebrow">PacePulse</p><h1>'+title+"</h1>"+text+(button||"")+"</div>";
 }
-var connect='<a class="btn strava" href="/api/login">Connect with Strava</a>';
+var connect='<a class="strava-connect" href="/api/login"><img src="/connect-with-strava.svg" alt="Connect with Strava" height="48"></a>';
 function welcome(problem){
   var errors={denied:"Strava access was not approved.",expired:"That sign-in took too long. Please try again.",scope:"Please leave the activity permission ticked, or there is nothing to show.",full:"This app has no free places for new runners right now.",signin:"Strava sign-in did not work. Please try again."};
   message("Your running, on the way to a half marathon.",
