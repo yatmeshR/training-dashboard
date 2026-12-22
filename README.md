@@ -1,6 +1,6 @@
 # PacePulse
 
-A running dashboard on the way to a half marathon. Each visitor connects their own Strava account and sees only their own data. Plain HTML, CSS and JavaScript with four small Vercel functions; no build step and no database.
+A running dashboard toward a race distance each visitor chooses (5 km to ultra). Each visitor connects their own Strava account and sees only their own data. Plain HTML, CSS and JavaScript with four small Vercel functions; no build step and no database.
 
 ## Set up
 
