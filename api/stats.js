@@ -1,5 +1,5 @@
 // Reads the signed-in athlete's data from Strava and shapes it for the dashboard. Nothing is saved.
-const { SESSION, seal, open, cookies, cookie, token, json } = require("./_lib");
+const { SESSION, cookie, json, samples, session } = require("./_lib");
 
 const API = "https://www.strava.com/api/v3";
 const DETAIL_RUNS = 15; // best efforts need one request per run, so only the latest are read
@@ -38,33 +38,10 @@ function trimRoute(loc, dist, trim = 500, near = 200) {
   return segments;
 }
 
-function samples(s) {
-  const dist = s.distance.data, time = s.time.data;
-  const alt = s.altitude && s.altitude.data, hr = s.heartrate && s.heartrate.data;
-  const columns = ["distanceM", "elapsedS", "altitudeM"].concat(hr ? ["heartRate"] : []);
-  const rows = [];
-  let next = 0;
-  dist.forEach((d, i) => {
-    if (d >= next || i === dist.length - 1) {
-      const row = [Math.round(d), time[i], alt ? Math.round(alt[i] * 10) / 10 : 0];
-      if (hr) row.push(hr[i]);
-      rows.push(row);
-      next = d + 50;
-    }
-  });
-  return { columns, samples: rows };
-}
-
 module.exports = async (req, res) => {
-  let s = open(cookies(req)[SESSION] || "");
-  if (!s) return json(res, 200, { signedOut: true });
-
   try {
-    if (s.e - 60 < Date.now() / 1000) {
-      const t = await token({ grant_type: "refresh_token", refresh_token: s.r });
-      s = { a: t.access_token, r: t.refresh_token, e: t.expires_at };
-      res.setHeader("Set-Cookie", cookie(SESSION, seal(s), 60 * 60 * 24 * 60));
-    }
+    const s = await session(req, res);
+    if (!s) return json(res, 200, { signedOut: true });
 
     const get = async (path) => {
       const r = await fetch(API + path, { headers: { Authorization: "Bearer " + s.a } });
@@ -75,17 +52,18 @@ module.exports = async (req, res) => {
     const optional = (p) => p.catch((e) => { if (e.status === 429) throw e; return null; });
 
     const year = new Date().getUTCFullYear();
-    const after = Date.UTC(year, 0, 1) / 1000 - 86400;
+    // Last calendar year as well, so recent weeks and the year review survive 1 January.
+    const after = Date.UTC(year - 1, 0, 1) / 1000 - 86400;
     const [athlete, zones] = await Promise.all([get("/athlete"), optional(get("/athlete/zones"))]);
 
     let raw = [];
-    for (let page = 1; page <= 5; page++) {
+    for (let page = 1; page <= 10; page++) {
       const batch = await get(`/athlete/activities?after=${after}&per_page=200&page=${page}`);
       raw = raw.concat(batch);
       if (batch.length < 200) break;
     }
     const activities = raw
-      .filter((a) => String(a.start_date_local).startsWith(String(year)))
+      .filter((a) => String(a.start_date_local) >= String(year - 1))
       .map((a) => ({
         id: String(a.id),
         start: a.start_date_local.slice(0, 16),

@@ -78,4 +78,31 @@ function json(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-module.exports = { SESSION, env, appUrl, seal, open, cookies, cookie, token, redirect, json };
+function samples(s) {
+  const dist = s.distance.data, time = s.time.data;
+  const alt = s.altitude && s.altitude.data, hr = s.heartrate && s.heartrate.data;
+  const columns = ["distanceM", "elapsedS", "altitudeM"].concat(hr ? ["heartRate"] : []);
+  const rows = [];
+  let next = 0;
+  dist.forEach((d, i) => {
+    if (d >= next || i === dist.length - 1) {
+      const row = [Math.round(d), time[i], alt ? Math.round(alt[i] * 10) / 10 : 0];
+      if (hr) row.push(hr[i]);
+      rows.push(row);
+      next = d + 50;
+    }
+  });
+  return { columns, samples: rows };
+}
+
+// Returns the visitor's session, renewing the Strava token when it is about to expire.
+async function session(req, res) {
+  const s = open(cookies(req)[SESSION] || "");
+  if (!s || s.e - 60 >= Date.now() / 1000) return s;
+  const t = await token({ grant_type: "refresh_token", refresh_token: s.r });
+  const fresh = { a: t.access_token, r: t.refresh_token, e: t.expires_at };
+  res.setHeader("Set-Cookie", cookie(SESSION, seal(fresh), 60 * 60 * 24 * 60));
+  return fresh;
+}
+
+module.exports = { samples, session, SESSION, env, appUrl, seal, open, cookies, cookie, token, redirect, json };

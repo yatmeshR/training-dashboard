@@ -1,6 +1,6 @@
 # PacePulse
 
-A running dashboard toward a race distance each visitor chooses (5 km to ultra). Each visitor connects their own Strava account and sees only their own data. Plain HTML, CSS and JavaScript with four small Vercel functions; no build step and no database.
+A running dashboard toward a race distance each visitor chooses (5 km to ultra). Each visitor connects their own Strava account and sees only their own data. Plain HTML, CSS and JavaScript with five small Vercel functions; no build step and no database.
 
 ## Set up
 
@@ -20,6 +20,7 @@ A new Strava app allows one athlete. Raise the limit on the same settings page t
 - Targets and run days are saved in the visitor's browser.
 - The weekly plan is a suggestion calculated from recent distances, not coaching advice.
 - Best efforts come from the visitor's latest 15 runs.
+- Runs are read from 1 January of last year onward. Choosing another run on the Analysis screen reads that run when asked.
 
 ## Local personal copy
 
