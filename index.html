@@ -134,6 +134,7 @@ a.tile:hover{text-decoration:none;border-color:rgba(107,147,255,.45)}
 .tile p{color:var(--mute);font-size:12px}
 .tile .meter{height:8px;margin-top:auto}
 .tile.wide{grid-column:1/-1}
+.ultra b{display:block;margin-bottom:4px}
 .bests{display:flex;flex-wrap:wrap;gap:10px}
 .bests div{background:rgba(255,255,255,.04);border-radius:14px;padding:8px 14px}
 .bests b{display:block;font-size:18px}
@@ -482,9 +483,13 @@ function loadRun(id){
     });
   }).catch(function(){say("Could not load that run. Try again.");});
 }
+function predictionCard(r){
+  var p=fromRun(r),first=p&&p.list[0];
+  return card("Predicted from this run",first?clock(first.sec):p?"Ultra":"-",first?first.name:p?"next challenge":"",runPrediction(r),"Source: estimate from this run (Riegel formula)","wide");
+}
 function analysis(){
   var A=D.analysis,r=A&&runs.filter(function(x){return x.id===A.id;})[0];
-  if(!r||A.samples.length<3)return screen("No run with enough detail to analyse yet.",[picker()]);
+  if(!r||A.samples.length<3)return screen("No run with enough detail to analyse yet.",[picker()].concat(r?[predictionCard(r)]:[]));
   var S=A.samples,hr=A.columns.indexOf("heartRate"),cards=[];
   var total=S[S.length-1][0],paces=[],alts=S.map(function(s){return [s[0]/1000,s[2]];});
   S.forEach(function(s){var a=Math.max(0,s[0]-150),b=Math.min(total,s[0]+150),dt=at(S,b,1)-at(S,a,1);if(b>a&&dt>0)paces.push([s[0]/1000,dt/(b-a)*1000]);});
@@ -514,6 +519,7 @@ function analysis(){
   var rows=splits.map(function(s){return "<tr><td>"+(s.len>999?s.n:(s.len/1000).toFixed(2)+" km")+"</td><td>"+'<div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.round(Math.min(1,fast/s.pace)*100)+'%"></div></td><td class="n">'+clock(s.pace)+' /km</td><td class="n">'+clock(s.gap)+'</td><td class="n">'+(Math.round(s.up)>0?"+":"")+Math.round(s.up)+" m</td></tr>";}).join("");
   cards.push(card("Kilometre splits",clock(fast),"fastest full km",'<div class="scroll"><table><tr><th>Km</th><th style="width:50%">Speed</th><th class="n">Pace</th><th class="n">Flat pace</th><th class="n">Elev.</th></tr>'+rows+'</table></div><p class="note">Slowest full km: '+clock(slow)+" /km. Splits are calculated from the stream. Flat pace estimates what the same effort would give on level ground.</p>",SS,"wide"));
   if(hr<0)cards.push('<p class="note wide">No heart rate was recorded for this run in Strava, so heart rate, zones and drift are not shown. '+stravaLink(r.id)+"</p>");
+  cards.unshift(predictionCard(r));
   cards.unshift(picker());
   return screen("Your "+km(r.distance)+" km run on "+fd(r.t)+" was "+Math.round(Math.abs(diff))+" seconds per km "+(diff>0?"slower":"faster")+" in its second half.",cards);
 }
@@ -600,6 +606,19 @@ function estimateBase(){
   return ten?{km:10,sec:ten.seconds,label:"10 km"}:five?{km:5,sec:five.seconds,label:"5 km"}:null;
 }
 function predict(base,km){return base.sec*Math.pow(km/base.km,1.06);}
+/* race times predicted from one run: only distances longer than the run itself */
+var RACES=[[5,"5 km"],[10,"10 km"],[21.1,"Half marathon"],[42.2,"Full marathon"]];
+function fromRun(r){
+  var d=r.distance/1000;
+  if(d<4||!r.moving)return null;
+  return {km:d,list:RACES.filter(function(x){return x[0]>d;}).map(function(x){var t=r.moving*Math.pow(x[0]/d,1.06);return {name:x[1],km:x[0],sec:t};})};
+}
+function runPrediction(r){
+  var p=fromRun(r);
+  if(!p)return '<p class="note">Run at least 4 km to get race time predictions.</p>';
+  if(!p.list.length)return '<div class="ultra"><b>You have covered the full marathon distance.</b><p class="note">Your next challenge could be an ultra: try 50 km. Build up to it gradually, and you can choose it as your goal in Settings.</p></div>';
+  return '<div class="bests">'+p.list.map(function(x){return "<div><b>"+clock(x.sec)+"</b><span>"+x.name+", "+clock(x.sec/x.km)+" /km</span></div>";}).join("")+'</div><p class="note">From '+km(r.distance,2)+" km in "+clock(r.moving)+". An easy run predicts slower times than you could race.</p>";
+}
 function fitness(){
   var base=estimateBase();
   if(!base||!runs.length)return null;
@@ -722,7 +741,9 @@ function dashPage(){
   var weeks=[7,6,5,4,3,2,1,0].map(function(n){var w=thisWeek-n*7*DAY,m=sum(weekRuns(w),dist)/1000;return {label:fd(w),parts:[{v:m}],tip:"Week of "+fd(w)+": "+m.toFixed(1)+" km"};});
   var chartTile='<section class="tile wide"><h2>Last 8 weeks, km</h2>'+bars(weeks,{h:150,target:D.goal.weeklyKm})+"<p>Dashed line: your "+D.goal.weeklyKm+" km weekly target.</p></section>";
   var bests=D.bestEfforts.length?'<section class="tile wide"><h2>Best efforts</h2><div class="bests">'+D.bestEfforts.map(function(b){return '<div><b>'+clock(b.seconds)+"</b><span>"+b.label+"</span></div>";}).join("")+"</div></section>":"";
-  return page("Dashboard",done.toFixed(1)+" km this week and "+km(sum(list,dist))+" km in "+thisYear+".",'<div class="tiles">'+tiles.join("")+chartTile+bests+'</div><p class="note foot">Source: '+esc(D.source)+". Plan, fitness and time estimates are calculated, not from "+esc(D.source)+".</p>");
+  var usable=runs.slice().reverse().filter(function(r){return fromRun(r);})[0];
+  var predicted=usable?'<section class="tile wide"><h2>Predicted from your run on '+fd(usable.t)+"</h2>"+runPrediction(usable)+"</section>":"";
+  return page("Dashboard",done.toFixed(1)+" km this week and "+km(sum(list,dist))+" km in "+thisYear+".",'<div class="tiles">'+tiles.join("")+predicted+chartTile+bests+'</div><p class="note foot">Source: '+esc(D.source)+". Plan, fitness and time estimates are calculated, not from "+esc(D.source)+".</p>");
 }
 
 function todayPage(){
