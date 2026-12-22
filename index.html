@@ -1005,7 +1005,7 @@ document.addEventListener("pointermove",tipAt);
 document.addEventListener("pointerdown",tipAt);
 window.addEventListener("scroll",function(){tip.style.display="none";},{passive:true});
 
-document.querySelector("footer").innerHTML="Data pulled "+fd(now)+" "+year+". Powered by Strava.";
+document.querySelector("footer").innerHTML="Data pulled "+fd(now)+" "+year+". Powered by YR.";
 view.addEventListener("submit",function(e){
   if(e.target.id!=="prefs")return;
   e.preventDefault();
