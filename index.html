@@ -196,6 +196,42 @@ button.run{cursor:pointer}
 .info[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .card h2{padding-right:30px}
 @media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:12px}.tile .num{font-size:24px}nav button{font-size:10px}#gear{margin-top:0}.hero .big{font-size:52px}}
+/* screen sizes: phone up to 760px, tablet 761 to 1099px, desktop from 1100px */
+main{max-width:1280px}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tiles .tile{flex:1 1 200px}
+.tiles .tile.wide{flex-basis:100%}
+.sess,.logweek,.switch,.daynames{max-width:none}
+.switch{max-width:520px}
+.sesslist{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start}
+.sesslist .sess{margin:0}
+.loggrid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.loggrid .logweek{margin:0}
+.logweek .daynames{margin:8px 0 0;padding:0}
+.loggrid+.btn{margin-top:12px}
+.todaygrid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.todaygrid .hero{margin-top:0}
+.todaygrid>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:761px) and (max-width:1099px){
+  main{padding:32px 24px 32px 100px}
+  .sesslist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles .tile{flex-basis:180px}
+}
+@media (max-width:899px){
+  .grid,.todaygrid>.grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (min-width:1100px){
+  main{padding-left:120px;padding-right:44px}
+  .sesslist,.loggrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .todaygrid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+  .todaygrid>.grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  main{padding:22px 14px 100px}
+  .tiles{gap:8px}
+  .tiles .tile{flex:1 1 calc(50% - 4px)}
+  .tiles .tile.wide{flex-basis:100%}
+}
 </style>
 </head>
 <body>
@@ -716,7 +752,7 @@ function todayPage(){
   var left=D.goal.raceDate?Math.ceil((day(D.goal.raceDate)-now)/DAY):null;
   cards.push(card("Your goal: "+goalName(G),left!==null&&left>=0?left:num(G),left!==null&&left>=0?"days to go":"km",'<p class="note">'+bits.join(" ")+' <a href="#progress">See progress</a></p>',"Source: your goal and Strava runs"));
   cards=cards.concat(pick(parts(today).cards,"Last run"));
-  return page("Today, "+fdw(now),head,hero+strip+'<div class="grid">'+cards.join("")+"</div>");
+  return page("Today, "+fdw(now),head,'<div class="todaygrid"><div>'+hero+strip+'</div><div class="grid">'+cards.join("")+"</div></div>");
 }
 
 var planOffset=0;
@@ -738,7 +774,7 @@ function planPage(){
   var head=planOffset<0?"You ran "+ran.toFixed(1)+" km that week.":total+" km planned"+(label?", "+label.toLowerCase():"")+".";
   var title=planOffset===0?"This week":planOffset===-1?"Last week":planOffset===1?"Next week":"Week of "+fd(w);
   return page("Plan",head,'<div class="switch"><button type="button" data-week="-1" aria-label="Previous week"'+(planOffset<=-8?" disabled":"")+">&#8249;</button><b>"+title+"<small>"+fd(w)+" to "+fd(w+6*DAY)+'</small></b><button type="button" data-week="1" aria-label="Next week"'+(planOffset>=last?" disabled":"")+">&#8250;</button></div>"+
-    (rows||'<p class="note">No runs or sessions in this week.</p>')+'<p class="note foot">Tap a day for details. A tick means Strava has a run that day. The plan is a suggestion, not coaching advice.</p>');
+    (rows?'<div class="sesslist">'+rows+"</div>":'<p class="note">No runs or sessions in this week.</p>')+'<p class="note foot">Tap a day for details. A tick means Strava has a run that day. The plan is a suggestion, not coaching advice.</p>');
 }
 
 var progressTab="goal";
@@ -762,6 +798,7 @@ var logWeeks=8;
 function logPage(){
   var out="",first=runs.length?monday(runs[0].t):thisWeek;
   var biggest=runs.reduce(function(a,r){return Math.max(a,r.distance);},1);
+  var days='<div class="cells daynames">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return "<span>"+d+"</span>";}).join("")+"</div>";
   for(var n=0;n<logWeeks;n++){
     var w=thisWeek-n*7*DAY;if(w<first)break;
     var cells=[0,1,2,3,4,5,6].map(function(i){
@@ -772,12 +809,11 @@ function logPage(){
       return '<span class="cell">'+(live?'<button type="button" class="run" data-run="'+esc(r[0].id)+'" aria-label="'+esc(tipText)+', analyse" style="'+style+'"'+tipAttr(tipText)+">"+Math.round(m/1000)+"</button>":'<span class="run" style="'+style+'"'+tipAttr(tipText)+">"+Math.round(m/1000)+"</span>")+"</span>";
     }).join("");
     var wr=weekRuns(w);
-    out+='<section class="logweek"><div class="row"><b>'+fd(w)+" to "+fd(w+6*DAY)+"</b><span>"+km(sum(wr,dist))+" km, "+plural(wr.length,"run")+'</span></div><div class="cells">'+cells+"</div></section>";
+    out+='<section class="logweek"><div class="row"><b>'+fd(w)+" to "+fd(w+6*DAY)+"</b><span>"+km(sum(wr,dist))+" km, "+plural(wr.length,"run")+'</span></div>'+days+'<div class="cells">'+cells+"</div></section>";
   }
-  var days='<div class="cells daynames">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return "<span>"+d+"</span>";}).join("")+"</div>";
   var recent=sum(runs.filter(function(r){return r.t>=thisWeek-7*7*DAY;}),dist);
   var more=thisWeek-logWeeks*7*DAY>=first?'<button type="button" class="btn quiet" data-more="1">Show earlier weeks</button>':"";
-  return page("Runs",km(recent)+" km in the last 8 weeks.",days+out+more+'<p class="note foot">The number is the distance in km; bigger circles are longer runs. '+(live?"Tap a run to analyse it. ":"")+"Source: "+esc(D.source)+".</p>");
+  return page("Runs",km(recent)+" km in the last 8 weeks.",'<div class="loggrid">'+out+"</div>"+more+'<p class="note foot">The number is the distance in km; bigger circles are longer runs. '+(live?"Tap a run to analyse it. ":"")+"Source: "+esc(D.source)+".</p>");
 }
 
 /* first visit: four short questions instead of a settings form */
