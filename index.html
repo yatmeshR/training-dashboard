@@ -126,6 +126,18 @@ body.signed-out nav{display:none}
 body.signed-out main{padding-left:32px}
 @media (max-width:760px){body.signed-out main{padding-left:14px}}
 /* phase 3 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:linear-gradient(180deg,#222326,var(--card) 45%);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;color:var(--text);min-width:0;display:flex;flex-direction:column;gap:6px}
+a.tile:hover{text-decoration:none;border-color:rgba(107,147,255,.45)}
+.tile .num{font-size:30px;font-weight:800;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .num small{font-size:12px;color:var(--mute);margin-left:5px;letter-spacing:0}
+.tile p{color:var(--mute);font-size:12px}
+.tile .meter{height:8px;margin-top:auto}
+.tile.wide{grid-column:1/-1}
+.bests{display:flex;flex-wrap:wrap;gap:10px}
+.bests div{background:rgba(255,255,255,.04);border-radius:14px;padding:8px 14px}
+.bests b{display:block;font-size:18px}
+.bests span{color:var(--mute);font-size:11px}
 main{max-width:980px}
 #gear{margin-top:auto}
 #gear[hidden]{display:none}
@@ -183,7 +195,7 @@ button.run{cursor:pointer}
 .info{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
 .info[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .card h2{padding-right:30px}
-@media (max-width:760px){#gear{margin-top:0}.hero .big{font-size:52px}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:12px}.tile .num{font-size:24px}nav button{font-size:10px}#gear{margin-top:0}.hero .big{font-size:52px}}
 </style>
 </head>
 <body>
@@ -645,6 +657,38 @@ function steps(s){
 }
 function pill(type){return '<span class="pill" style="background:'+DOTS[type]+'">'+type.toUpperCase()+"</span>";}
 
+/* everything at a glance; each tile opens the screen with the detail */
+function tile(href,title,big,unit,sub,extra,cls,tab){
+  return '<a class="tile'+(cls?" "+cls:"")+'" href="#'+href+'"'+(tab?' data-tab="'+tab+'"':"")+'><h2>'+title+'</h2><div class="num">'+big+(unit?"<small>"+unit+"</small>":"")+"</div>"+(sub?"<p>"+sub+"</p>":"")+(extra||"")+"</a>";
+}
+function dashPage(){
+  var tiles=[],G=D.goal.distanceKm;
+  var done=sum(weekRuns(thisWeek),dist)/1000,week=[0,1,2,3,4,5,6].map(function(i){return planned(thisWeek+i*DAY);}).filter(Boolean);
+  var total=sum(week,function(x){return x.km;})||D.goal.weeklyKm;
+  tiles.push(tile("plan","This week",done.toFixed(1),"of "+total+" km","",'<div class="meter"><div style="width:'+Math.min(100,done/total*100)+'%"></div></div>'));
+  var s=planned(now)||null,next=null;for(var i=1;i<15&&!next;i++)next=planned(now+i*DAY);
+  var up=runsOn(now).length?next:(s||next);
+  if(up)tiles.push(tile("today",day(up.date)===now?"Today":"Next, "+fdw(day(up.date)),up.km,"km",up.type+", suggested"));
+  var last=runs[runs.length-1];
+  if(last)tiles.push(tile("runs","Last run",km(last.distance,2),"km",fdw(last.t)+", "+pace(last.distance/last.moving)+" /km"));
+  if(longest)tiles.push(tile("progress","Longest run",km(longest.distance),"of "+num(G)+" km",fd(longest.t),'<div class="meter"><div style="width:'+Math.min(100,longest.distance/10/G)+'%"></div></div>',"","goal"));
+  var prev=(sum(weekRuns(thisWeek-14*DAY),dist)+sum(weekRuns(thisWeek-21*DAY),dist)+sum(weekRuns(thisWeek-28*DAY),dist)+sum(weekRuns(thisWeek-35*DAY),dist))/4000;
+  var lastWk=sum(weekRuns(thisWeek-7*DAY),dist)/1000;
+  if(prev){var ch=Math.round((lastWk/prev-1)*100);tiles.push(tile("progress","Weekly load",(ch>0?"+":"")+ch+"%","",lastWk.toFixed(1)+" km last week, against the 4 before","","","training"));}
+  var f=fitness();
+  if(f){var x=f[f.length-1],form=Math.round(x[1]-x[2]);tiles.push(tile("progress","Fitness",Math.round(x[1]),"score","Fatigue "+Math.round(x[2])+", form "+(form>0?"+":"")+form+" (estimate)","","","training"));}
+  var base=estimateBase(),target=parseTime(D.goal.goalTime,G);
+  if(base&&G<=43)tiles.push(tile("progress","Estimated "+goalName(G),clock(predict(base,G)),"",target?"Target under "+clock(target):"From your "+base.label+" best","","","goal"));
+  var left=D.goal.raceDate?Math.ceil((day(D.goal.raceDate)-now)/DAY):-1;
+  if(left>=0)tiles.push(tile("progress","Race countdown",left,"days",cap(goalName(G))+" on "+fd(day(D.goal.raceDate))+" "+new Date(day(D.goal.raceDate)).getUTCFullYear(),"","","goal"));
+  var thisYear=yr.length?year:year-1,list=runs.filter(function(r){return r.start.slice(0,4)===String(thisYear);});
+  if(list.length)tiles.push(tile("progress","Distance in "+thisYear,km(sum(list,dist)),"km",plural(list.length,"run"),"","","year"));
+  var weeks=[7,6,5,4,3,2,1,0].map(function(n){var w=thisWeek-n*7*DAY,m=sum(weekRuns(w),dist)/1000;return {label:fd(w),parts:[{v:m}],tip:"Week of "+fd(w)+": "+m.toFixed(1)+" km"};});
+  var chartTile='<section class="tile wide"><h2>Last 8 weeks, km</h2>'+bars(weeks,{h:150,target:D.goal.weeklyKm})+"<p>Dashed line: your "+D.goal.weeklyKm+" km weekly target.</p></section>";
+  var bests=D.bestEfforts.length?'<section class="tile wide"><h2>Best efforts</h2><div class="bests">'+D.bestEfforts.map(function(b){return '<div><b>'+clock(b.seconds)+"</b><span>"+b.label+"</span></div>";}).join("")+"</div></section>":"";
+  return page("Dashboard",done.toFixed(1)+" km this week and "+km(sum(list,dist))+" km in "+thisYear+".",'<div class="tiles">'+tiles.join("")+chartTile+bests+'</div><p class="note foot">Source: '+esc(D.source)+". Plan, fitness and time estimates are calculated, not from "+esc(D.source)+".</p>");
+}
+
 function todayPage(){
   var s=planned(now),ran=runsOn(now),next=null;
   for(var i=1;i<15&&!next;i++)next=planned(now+i*DAY);
@@ -758,7 +802,7 @@ function setupClick(b){
     else{if(key==="distanceKm"&&+v!==setup.distanceKm)setup.goalTime=null;setup[key]=+v;}
     return show();
   }
-  if(b.dataset.nav==="skip"){localStorage.setItem("prefs","{}");location.hash="today";return;}
+  if(b.dataset.nav==="skip"){localStorage.setItem("prefs","{}");location.hash="dashboard";return;}
   var step=+b.dataset.nav;
   if(step>0&&setup.step===2&&!setup.runDays.length)return say("Pick at least one day.");
   if(step>0&&setup.step===3){
@@ -766,7 +810,7 @@ function setupClick(b){
     if(d&&day(d)<now)return say("Pick a date from today onward.");
     var order=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
     localStorage.setItem("prefs",JSON.stringify({distanceKm:setup.distanceKm,goalTime:setup.goalTime,runDays:order.filter(function(x){return setup.runDays.indexOf(x)>-1;}),weeklyKm:setup.weeklyKm,raceDate:d||null}));
-    location.hash="today";location.reload();return;
+    location.hash="dashboard";location.reload();return;
   }
   setup.step+=step;show();
 }
@@ -784,12 +828,13 @@ function tidy(){
 
 /* ---- navigation ---- */
 var TABS=[
+  ["dashboard","Dashboard",'<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/>'],
   ["today","Today",'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
   ["plan","Plan",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
   ["progress","Progress",'<path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/>'],
   ["runs","Runs",'<path d="M5 20V10M12 20V4M19 20v-7"/>']
 ];
-var PAGES={today:todayPage,plan:planPage,progress:progressPage,runs:logPage,analysis:analysis};
+var PAGES={dashboard:dashPage,today:todayPage,plan:planPage,progress:progressPage,runs:logPage,analysis:analysis};
 if(live){PAGES.settings=settingsScreen;PAGES.setup=setupPage;}
 if(D.recovery&&D.recovery.length){PAGES.recovery=recovery;TABS.push(["recovery","Recovery",'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);}
 var OLD={half:"progress",year:"progress",insights:"progress"};
@@ -799,7 +844,7 @@ nav.appendChild(gear); /* sits at the bottom of the sidebar, last in the phone t
 function show(){
   var id=location.hash.slice(1);
   if(OLD[id]){progressTab=id==="year"?"year":"goal";id=OLD[id];}
-  current=PAGES[id]?id:"today";charts=[];tip.style.display="none";
+  current=PAGES[id]?id:"dashboard";charts=[];tip.style.display="none";
   view.innerHTML=(current==="analysis"?'<p class="back"><a href="#runs">&#8249; All runs</a></p>':"")+PAGES[current]();
   tidy();paint();window.scrollTo(0,0);
   document.body.classList.toggle("signed-out",current==="setup");
@@ -810,6 +855,7 @@ function show(){
 function redraw(){var y=window.scrollY;show();window.scrollTo(0,y);}
 nav.addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.go;});
 view.addEventListener("click",function(e){
+  var t=e.target.closest("a.tile");if(t&&t.dataset.tab)progressTab=t.dataset.tab;
   var b=e.target.closest("button");if(!b)return;
   if(b.dataset.week){planOffset+=+b.dataset.week;redraw();}
   else if(b.dataset.progress){progressTab=b.dataset.progress;show();}
@@ -849,7 +895,7 @@ view.addEventListener("submit",function(e){
   var typed=f.goalTime.value.trim(),secs=typed?parseTime(typed,km):0;
   if(typed&&!secs)return say("Enter a target time such as 60, 55:00 or 1:30 that fits the distance.");
   localStorage.setItem("prefs",JSON.stringify({distanceKm:km,weeklyKm:+f.weeklyKm.value,runDays:days,raceDate:f.raceDate.value||null,goalTime:secs?clock(secs):null}));
-  location.hash="today";location.reload();
+  location.hash="dashboard";location.reload();
 });
 view.addEventListener("change",function(e){
   if(e.target.name==="run")return loadRun(e.target.value);
@@ -865,7 +911,7 @@ view.addEventListener("click",function(e){
   var t=e.target.getAttribute("data-time");
   if(t){document.getElementById("prefs").goalTime.value=t;return;}
   var act=e.target.getAttribute("data-act");
-  if(act==="reload"){sessionStorage.removeItem("stats");location.hash="today";location.reload();}
+  if(act==="reload"){sessionStorage.removeItem("stats");location.hash="dashboard";location.reload();}
   if(act==="logout"){
     fetch("/api/logout",{method:"POST"}).then(function(r){
       if(!r.ok)throw 0;
