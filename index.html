@@ -125,10 +125,72 @@ input[type=number],input[type=date],input[type=text]{background:var(--bg);color:
 body.signed-out nav{display:none}
 body.signed-out main{padding-left:32px}
 @media (max-width:760px){body.signed-out main{padding-left:14px}}
+/* phase 3 */
+main{max-width:980px}
+#gear{position:absolute;top:18px;right:18px;width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--text);display:grid;place-items:center;cursor:pointer;z-index:4}
+#gear[hidden]{display:none}
+#gear svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.head{padding-right:52px}
+.hero{margin-bottom:14px}
+.hero .big{font-size:60px}
+.pill{align-self:flex-start;border-radius:99px;padding:3px 12px;font-size:11px;font-weight:800;color:#0d0e10}
+.steps{display:flex;gap:3px;height:38px;align-items:flex-end}
+.steps i{border-radius:4px;background:rgba(255,255,255,.1)}
+.steplabel{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:12px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.sday{background:var(--card);border-radius:14px;padding:8px 0;text-align:center;font-size:11px;color:var(--mute);border:1px solid transparent}
+.sday b{display:block;font-size:14px;color:var(--text)}
+.sday.today{border-color:var(--accent)}
+.sday .dot{display:block;width:8px;height:8px;border-radius:99px;margin:5px auto}
+.sday .ok{display:block;color:var(--easy);font-weight:800;line-height:18px}
+.switch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;text-align:center;max-width:620px}
+.switch small{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.switch button{width:44px;height:44px;border-radius:14px;border:0;background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+.switch button:disabled{opacity:.3;cursor:default}
+.sess{max-width:620px;background:var(--card);border-radius:18px;margin-bottom:8px}
+.session{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:14px;cursor:pointer}
+.session .bar{width:5px;align-self:stretch;border-radius:99px}
+.session .d{width:34px;text-align:center;color:var(--mute);font-size:11px}
+.session .d b{display:block;color:var(--text);font-size:16px}
+.session .t{flex:1;font-weight:800}
+.session .t span{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.tick{width:26px;height:26px;border-radius:99px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;flex:none}
+.done .tick{background:var(--easy);border-color:var(--easy);color:#08110d}
+.more{display:none;padding:0 16px 14px}
+.sess.open .more{display:block}
+.foot{margin-top:12px;font-size:12px}
+.seg{display:inline-flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button,.choice{border:0;background:none;color:var(--mute);font:600 13px Manrope,system-ui,sans-serif;cursor:pointer}
+.seg button{padding:8px 20px;border-radius:11px}
+.seg button[aria-pressed=true]{background:rgba(107,147,255,.2);color:var(--text)}
+.cells{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center;align-items:center}
+.daynames{max-width:620px;color:var(--mute);font-size:11px;margin-bottom:6px;padding:0 10px}
+.logweek{max-width:620px;background:var(--card);border-radius:18px;padding:12px 10px;margin-bottom:8px}
+.logweek .row{display:flex;justify-content:space-between;gap:10px;padding:0 6px;font-size:12px}
+.logweek .row span{color:var(--mute)}
+.cell{height:50px;display:grid;place-items:center}
+.cell i{width:5px;height:5px;border-radius:99px;background:var(--line)}
+.cell em{font-style:normal;font-size:10px;color:var(--accent);font-weight:800}
+.run{display:grid;place-items:center;border-radius:99px;border:0;color:#0d0e10;font:800 12px Manrope,system-ui,sans-serif}
+button.run{cursor:pointer}
+.back{margin-bottom:12px}
+.choices{display:flex;flex-direction:column;gap:10px;max-width:520px}
+.daypick{display:flex;flex-wrap:wrap;gap:8px}
+.choice{background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 18px;text-align:left;color:var(--text);font-size:15px}
+.choice[aria-pressed=true]{border-color:var(--accent);background:rgba(107,147,255,.16)}
+.setupnav{display:flex;justify-content:space-between;max-width:520px;margin-top:16px}
+.card{position:relative}
+.card p.explain{display:none}
+.card.explained p.explain{display:block}
+.info{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
+.info[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
+.card h2{padding-right:30px}
+@media (max-width:760px){#gear{top:14px;right:14px}.hero .big{font-size:52px}}
 </style>
 </head>
 <body>
 <nav aria-label="Screens"></nav>
+<button type="button" id="gear" aria-label="Settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
 <main><div id="view"></div><footer></footer></main>
 <div id="tip" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#4A6FE0"/></linearGradient></defs></svg>
@@ -188,9 +250,12 @@ var SRC="Source: "+esc(D.source);
 function card(title,big,unit,body,src,cls){
   return '<section class="card'+(cls?" "+cls:"")+'"><h2>'+title+'</h2><div class="big">'+big+(unit?"<small>"+unit+"</small>":"")+"</div>"+(body||"")+'<div class="src">'+(src||SRC)+"</div></section>";
 }
+var collecting=false;
+function mark(t){return t.replace(/(\d+(?:\.\d+)?(?: km)?)(?![\d.]| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g,"<b>$1</b>");}
 function screen(headline,cards){
+  if(collecting)return {head:headline,cards:cards};
   var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:cap(goalName(D.goal.distanceKm)),year:"Year review",settings:"Settings",insights:"Insights",recovery:"Recovery"}[current];
-  var marked=headline.replace(/(\d+(?:\.\d+)?(?: km)?)(?![\d.]| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g,"<b>$1</b>");
+  var marked=mark(headline);
   return '<div class="screen"><header class="head"><p class="eyebrow">'+label+"</p><h1>"+marked+'</h1></header><div class="grid">'+cards.join("")+"</div></div>";
 }
 function stat(v,l){return '<div class="stat"><b>'+v+"</b><span>"+l+"</span></div>";}
@@ -554,27 +619,209 @@ function settingsScreen(){
   ]);
 }
 
-/* ---- navigation ---- */
-var SCREENS=[
-  ["today","Today",today,'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
-  ["runs","Runs",runsScreen,'<path d="M5 20V10M12 20V4M19 20v-7"/>'],
-  ["analysis","Analysis",analysis,'<path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/>'],
-  ["half","Goal",halfScreen,'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'],
-  ["year","Year",yearScreen,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']
-];
-SCREENS.splice(3,0,["insights","Insights",insightsScreen,'<path d="M12 3a9 9 0 109 9h-9z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>']);
-if(live)SCREENS.push(["settings","Settings",settingsScreen,'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']);
-if(D.recovery&&D.recovery.length)SCREENS.push(["recovery","Recovery",recovery,'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);
-var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),current;
-nav.innerHTML=SCREENS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[3]+"</svg>"+s[1]+"</button>";}).join("");
-function show(){
-  var id=location.hash.slice(1),s=SCREENS.filter(function(x){return x[0]===id;})[0]||SCREENS[0];
-  current=s[0];charts=[];tip.style.display="none";
-  view.innerHTML=s[2]();paint();window.scrollTo(0,0);
-  nav.querySelectorAll("button").forEach(function(b){if(b.dataset.go===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+/* ---- phase 3 layout: Today, Plan, Progress, Runs ---- */
+/* runs an older screen function and hands back its headline and cards */
+function parts(fn){collecting=true;try{return fn();}finally{collecting=false;}}
+function pick(cards,title){return cards.filter(function(c){return c.indexOf("<h2>"+title)>-1;});}
+function page(label,headline,body){return '<div class="screen"><header class="head"><p class="eyebrow">'+label+"</p><h1>"+mark(headline)+"</h1></header>"+body+"</div>";}
+var SHORT={"Intervals":"intervals","Tempo":"a tempo run","Easy":"an easy run","Long run":"your long run"};
+var DOTS={"Intervals":"var(--int)","Tempo":"var(--tempo)","Easy":"var(--easy)","Long run":"var(--long)","Run":"var(--unc)","Unclassified":"var(--unc)"};
+function dayName(t){return WD[new Date(t).getUTCDay()];}
+function runsOn(t){return runs.filter(function(r){return r.t===t;});}
+function planned(t){var f=null;(D.plan||[]).forEach(function(w){w.sessions.forEach(function(s){if(day(s.date)===t)f=s;});});return f;}
+function num(v){return String(Math.round(v*10)/10);}
+/* how a session breaks down; also drives the step bars */
+function shape(s){
+  if(s.type==="Intervals"&&s.km>=3){
+    var reps=Math.max(2,Math.floor((s.km-1.8)/.8)),rest=num(s.km-1-reps*.8),steps=[[5,45,0]];
+    for(var i=0;i<reps;i++)steps.push([2,100,1],[2,30,0]);
+    steps.push([4,45,0]);
+    return {steps:steps,text:["1 km easy",reps+" x 400 m brisk, 400 m jog",rest+" km easy"]};
+  }
+  if(s.type==="Tempo"&&s.km>=3)return {steps:[[1,40,0],[Math.max(1,s.km-2),80,1],[1,40,0]],text:["1 km easy",num(s.km-2)+" km comfortably hard","1 km easy"]};
+  return {steps:[[1,50,1]],text:["Conversational effort, you can speak in full sentences"]};
 }
+function steps(s){
+  var x=shape(s);
+  return '<div class="steps">'+x.steps.map(function(p){return '<i style="flex:'+p[0]+";height:"+p[1]+"%"+(p[2]?";background:"+DOTS[s.type]:"")+'"></i>';}).join("")+'</div><p class="steplabel">'+x.text.map(function(t){return "<span>"+esc(t)+"</span>";}).join("")+"</p>";
+}
+function pill(type){return '<span class="pill" style="background:'+DOTS[type]+'">'+type.toUpperCase()+"</span>";}
+
+function todayPage(){
+  var s=planned(now),ran=runsOn(now),next=null;
+  for(var i=1;i<15&&!next;i++)next=planned(now+i*DAY);
+  var week=[0,1,2,3,4,5,6].map(function(i){return planned(thisWeek+i*DAY);}).filter(Boolean);
+  var head,hero;
+  if(ran.length){
+    var m=sum(ran,dist)/1000;head="Done for today: "+m.toFixed(1)+" km.";
+    hero='<section class="card hero"><h2>Today</h2><div class="big">'+m.toFixed(1)+'<small>km run</small></div></section>';
+  }else if(s){
+    head="Today is "+SHORT[s.type]+". You have "+plural(week.length,"session")+" this week.";
+    hero='<section class="card hero">'+pill(s.type)+'<div class="big">'+s.km+"<small>km</small></div>"+steps(s)+'<div class="src">Source: suggested plan, not from Strava</div></section>';
+  }else{
+    head=next?"Rest day. Next is "+SHORT[next.type]+" on "+dayName(day(next.date))+".":"Rest day.";
+    hero='<section class="card hero"><h2>'+(next?"Next session, "+fdw(day(next.date)):"Today")+"</h2>"+(next?pill(next.type)+'<div class="big">'+next.km+"<small>km</small></div>"+steps(next)+'<div class="src">Source: suggested plan, not from Strava</div>':'<p class="note">Nothing is planned.</p>')+"</section>";
+  }
+  var strip='<div class="strip">'+[0,1,2,3,4,5,6].map(function(i){
+    var t=thisWeek+i*DAY,p=planned(t),r=runsOn(t).length;
+    return '<div class="sday'+(t===now?" today":"")+'">'+dayName(t)+"<b>"+new Date(t).getUTCDate()+"</b>"+(r?'<span class="ok">&#10003;</span>':'<span class="dot" style="background:'+(p?DOTS[p.type]:"transparent")+'"></span>')+"</div>";
+  }).join("")+"</div>";
+  var done=sum(weekRuns(thisWeek),dist)/1000,total=sum(week,function(x){return x.km;})||D.goal.weeklyKm;
+  var cards=[card("This week",done.toFixed(1),"of "+total+" km planned",'<div class="meter"><div style="width:'+Math.min(100,done/total*100)+'%"></div></div>')];
+  var G=D.goal.distanceKm,base=estimateBase(),target=parseTime(D.goal.goalTime,G),bits=[];
+  if(base&&G<=43)bits.push("Estimated today: "+clock(predict(base,G))+".");
+  if(target)bits.push("Target: under "+clock(target)+".");
+  var left=D.goal.raceDate?Math.ceil((day(D.goal.raceDate)-now)/DAY):null;
+  cards.push(card("Your goal: "+goalName(G),left!==null&&left>=0?left:num(G),left!==null&&left>=0?"days to go":"km",'<p class="note">'+bits.join(" ")+' <a href="#progress">See progress</a></p>',"Source: your goal and Strava runs"));
+  cards=cards.concat(pick(parts(today).cards,"Last run"));
+  return page("Today, "+fdw(now),head,hero+strip+'<div class="grid">'+cards.join("")+"</div>");
+}
+
+var planOffset=0;
+function planPage(){
+  var last=(D.plan||[]).length-1;
+  planOffset=Math.max(-8,Math.min(Math.max(0,last),planOffset));
+  var w=thisWeek+planOffset*7*DAY,week=(D.plan||[]).filter(function(p){return day(p.weekStart)===w;})[0];
+  var rows="",total=0;
+  for(var i=0;i<7;i++){
+    var t=w+i*DAY,s=planned(t),r=runsOn(t),m=sum(r,dist)/1000;
+    if(!s&&!r.length)continue;
+    if(s)total+=s.km;
+    var type=s?s.type:typeOf(r[0]),name=s?s.type:(type==="Unclassified"?"Run":type);
+    var sub=r.length?"Done: "+m.toFixed(1)+" km":s.km+" km"+(t<now?", not recorded":"");
+    var more=s&&!r.length?steps(s):'<p class="note">'+r.map(function(x){return km(x.distance,2)+" km in "+clock(x.moving)+", "+pace(x.distance/x.moving)+" /km"+(live?' <button type="button" class="link" data-run="'+esc(x.id)+'">Analyse</button>':"");}).join("<br>")+"</p>";
+    rows+='<div class="sess'+(r.length?" done":"")+'"><button type="button" class="session" aria-expanded="false"><span class="bar" style="background:'+DOTS[name]+'"></span><span class="d">'+dayName(t)+"<b>"+new Date(t).getUTCDate()+'</b></span><span class="t">'+name+"<span>"+sub+'</span></span><span class="tick">'+(r.length?"&#10003;":"")+'</span></button><div class="more">'+more+"</div></div>";
+  }
+  var ran=sum(weekRuns(w),dist)/1000,label=week&&week.label?week.label:"";
+  var head=planOffset<0?"You ran "+ran.toFixed(1)+" km that week.":total+" km planned"+(label?", "+label.toLowerCase():"")+".";
+  var title=planOffset===0?"This week":planOffset===-1?"Last week":planOffset===1?"Next week":"Week of "+fd(w);
+  return page("Plan",head,'<div class="switch"><button type="button" data-week="-1" aria-label="Previous week"'+(planOffset<=-8?" disabled":"")+">&#8249;</button><b>"+title+"<small>"+fd(w)+" to "+fd(w+6*DAY)+'</small></b><button type="button" data-week="1" aria-label="Next week"'+(planOffset>=last?" disabled":"")+">&#8250;</button></div>"+
+    (rows||'<p class="note">No runs or sessions in this week.</p>')+'<p class="note foot">Tap a day for details. A tick means Strava has a run that day. The plan is a suggestion, not coaching advice.</p>');
+}
+
+var progressTab="goal";
+function progressPage(){
+  var head,cards;
+  if(progressTab==="year"){var y=parts(yearScreen);head=y.head;cards=y.cards;}
+  else if(progressTab==="training"){
+    var rs=parts(runsScreen),ins=parts(insightsScreen);
+    head=rs.head;
+    cards=pick(rs.cards,"Weekly load check").concat(pick(rs.cards,"Weekly distance"),pick(ins.cards,"Fitness"),pick(ins.cards,"Fatigue"),pick(rs.cards,"Pace trend"),pick(rs.cards,"Split by run type"));
+  }else{
+    var i=parts(insightsScreen),h=parts(halfScreen);
+    head=i.head;
+    cards=pick(i.cards,"Race readiness").concat(pick(h.cards,"Target time"),pick(h.cards,"Longest run"),pick(h.cards,"Long run trend"),pick(i.cards,"Race time estimates"),pick(h.cards,"Best efforts"));
+  }
+  var tabs=[["goal","Goal"],["training","Training"],["year","Year"]].map(function(t){return '<button type="button" data-progress="'+t[0]+'" aria-pressed="'+(t[0]===progressTab)+'">'+t[1]+"</button>";}).join("");
+  return page("Progress",head,'<div class="seg">'+tabs+'</div><div class="grid">'+cards.join("")+"</div>");
+}
+
+var logWeeks=8;
+function logPage(){
+  var out="",first=runs.length?monday(runs[0].t):thisWeek;
+  var biggest=runs.reduce(function(a,r){return Math.max(a,r.distance);},1);
+  for(var n=0;n<logWeeks;n++){
+    var w=thisWeek-n*7*DAY;if(w<first)break;
+    var cells=[0,1,2,3,4,5,6].map(function(i){
+      var t=w+i*DAY,r=runsOn(t);
+      if(!r.length)return '<span class="cell">'+(t===now?'<em>Today</em>':'<i></i>')+"</span>";
+      var m=sum(r,dist),size=Math.round(24+Math.sqrt(m/biggest)*18),type=typeOf(r[0]),tipText=fdw(t)+": "+km(m,2)+" km";
+      var style="width:"+size+"px;height:"+size+"px;background:"+DOTS[type];
+      return '<span class="cell">'+(live?'<button type="button" class="run" data-run="'+esc(r[0].id)+'" aria-label="'+esc(tipText)+', analyse" style="'+style+'"'+tipAttr(tipText)+">"+Math.round(m/1000)+"</button>":'<span class="run" style="'+style+'"'+tipAttr(tipText)+">"+Math.round(m/1000)+"</span>")+"</span>";
+    }).join("");
+    var wr=weekRuns(w);
+    out+='<section class="logweek"><div class="row"><b>'+fd(w)+" to "+fd(w+6*DAY)+"</b><span>"+km(sum(wr,dist))+" km, "+plural(wr.length,"run")+'</span></div><div class="cells">'+cells+"</div></section>";
+  }
+  var days='<div class="cells daynames">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return "<span>"+d+"</span>";}).join("")+"</div>";
+  var recent=sum(runs.filter(function(r){return r.t>=thisWeek-7*7*DAY;}),dist);
+  var more=thisWeek-logWeeks*7*DAY>=first?'<button type="button" class="btn quiet" data-more="1">Show earlier weeks</button>':"";
+  return page("Runs",km(recent)+" km in the last 8 weeks.",days+out+more+'<p class="note foot">The number is the distance in km; bigger circles are longer runs. '+(live?"Tap a run to analyse it. ":"")+"Source: "+esc(D.source)+".</p>");
+}
+
+/* first visit: four short questions instead of a settings form */
+var setup={step:0,distanceKm:21.1,goalTime:null,runDays:["Tue","Thu","Sat","Sun"],weeklyKm:25,raceDate:null};
+function setupPage(){
+  var q,body;
+  function choice(key,value,label,on){return '<button type="button" class="choice" data-set="'+key+'" data-value="'+value+'" aria-pressed="'+on+'">'+label+"</button>";}
+  if(setup.step===0){q="What are you training for?";body=[[5,"5 km"],[10,"10 km"],[21.1,"Half marathon"],[42.2,"Full marathon"],[50,"50 km"],[80,"Ultra, 80 km"]].map(function(c){return choice("distanceKm",c[0],c[1],setup.distanceKm===c[0]);}).join("");}
+  else if(setup.step===1){
+    q="Do you want a target time?";
+    var G=setup.distanceKm,list=G<=5?[1200,1500,1800]:G<=10?[2700,3000,3600]:G<=22.5?[5400,6300,7200]:G<=43?[12600,14400,16200]:G<=50?[18000,21600]:[32400,43200];
+    body=choice("goalTime","","Just finish",!setup.goalTime)+list.map(function(t){return choice("goalTime",clock(t),"Under "+clock(t),setup.goalTime===clock(t));}).join("");
+  }else if(setup.step===2){q="Which days do you run?";body='<div class="daypick">'+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return choice("day",d,d,setup.runDays.indexOf(d)>-1);}).join("")+'</div><p class="note">The last day you pick is your long run.</p><p class="note">Weekly distance</p><div class="daypick">'+[15,25,35,50].map(function(k){return choice("weeklyKm",k,k+" km",setup.weeklyKm===k);}).join("")+"</div>";}
+  else{q="Do you have a race date?";body='<label>Race date, if you have one<input type="date" id="setup-date" min="'+iso(now)+'" value="'+(setup.raceDate||"")+'"></label>';}
+  return page("Set up, step "+(setup.step+1)+" of 4",q,'<div class="choices">'+body+'</div><p class="note" id="setup-msg" role="status"></p><div class="setupnav">'+(setup.step?'<button type="button" class="btn quiet" data-nav="-1">Back</button>':'<button type="button" class="btn quiet" data-nav="skip">Skip</button>')+'<button type="button" class="btn" data-nav="1">'+(setup.step===3?"Finish":"Next")+"</button></div>");
+}
+function setupClick(b){
+  var key=b.dataset.set,v=b.dataset.value,say=function(t){document.getElementById("setup-msg").textContent=t;};
+  if(key){
+    if(key==="day"){var i=setup.runDays.indexOf(v);if(i>-1)setup.runDays.splice(i,1);else setup.runDays.push(v);}
+    else if(key==="goalTime")setup.goalTime=v||null;
+    else{if(key==="distanceKm"&&+v!==setup.distanceKm)setup.goalTime=null;setup[key]=+v;}
+    return show();
+  }
+  if(b.dataset.nav==="skip"){localStorage.setItem("prefs","{}");location.hash="today";return;}
+  var step=+b.dataset.nav;
+  if(step>0&&setup.step===2&&!setup.runDays.length)return say("Pick at least one day.");
+  if(step>0&&setup.step===3){
+    var d=document.getElementById("setup-date").value;
+    if(d&&day(d)<now)return say("Pick a date from today onward.");
+    var order=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+    localStorage.setItem("prefs",JSON.stringify({distanceKm:setup.distanceKm,goalTime:setup.goalTime,runDays:order.filter(function(x){return setup.runDays.indexOf(x)>-1;}),weeklyKm:setup.weeklyKm,raceDate:d||null}));
+    location.hash="today";location.reload();return;
+  }
+  setup.step+=step;show();
+}
+
+/* long explanations wait behind an info button so the numbers stand out */
+function tidy(){
+  view.querySelectorAll(".card").forEach(function(c){
+    var long=[].slice.call(c.querySelectorAll("p.note")).filter(function(p){return !p.id&&!p.querySelector("a,button")&&p.textContent.length>70;});
+    if(!long.length||current==="settings")return;
+    long.forEach(function(p){p.classList.add("explain");});
+    var b=document.createElement("button");b.type="button";b.className="info";b.textContent="i";b.setAttribute("aria-label","Show explanation");b.setAttribute("aria-expanded","false");
+    c.appendChild(b);
+  });
+}
+
+/* ---- navigation ---- */
+var TABS=[
+  ["today","Today",'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
+  ["plan","Plan",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  ["progress","Progress",'<path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/>'],
+  ["runs","Runs",'<path d="M5 20V10M12 20V4M19 20v-7"/>']
+];
+var PAGES={today:todayPage,plan:planPage,progress:progressPage,runs:logPage,analysis:analysis};
+if(live){PAGES.settings=settingsScreen;PAGES.setup=setupPage;}
+if(D.recovery&&D.recovery.length){PAGES.recovery=recovery;TABS.push(["recovery","Recovery",'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);}
+var OLD={half:"progress",year:"progress",insights:"progress"};
+var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),gear=document.getElementById("gear"),current;
+nav.innerHTML=TABS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[2]+"</svg>"+s[1]+"</button>";}).join("");
+function show(){
+  var id=location.hash.slice(1);
+  if(OLD[id]){progressTab=id==="year"?"year":"goal";id=OLD[id];}
+  current=PAGES[id]?id:"today";charts=[];tip.style.display="none";
+  view.innerHTML=(current==="analysis"?'<p class="back"><a href="#runs">&#8249; All runs</a></p>':"")+PAGES[current]();
+  tidy();paint();window.scrollTo(0,0);
+  document.body.classList.toggle("signed-out",current==="setup");
+  gear.hidden=!live||current==="setup";
+  var tab=current==="analysis"?"runs":current;
+  nav.querySelectorAll("button").forEach(function(b){if(b.dataset.go===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+}
+function redraw(){var y=window.scrollY;show();window.scrollTo(0,y);}
 nav.addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.go;});
+gear.addEventListener("click",function(){location.hash="settings";});
+view.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.week){planOffset+=+b.dataset.week;redraw();}
+  else if(b.dataset.progress){progressTab=b.dataset.progress;show();}
+  else if(b.dataset.more){logWeeks+=8;redraw();}
+  else if(b.dataset.set||b.dataset.nav)setupClick(b);
+  else if(b.classList.contains("session"))b.setAttribute("aria-expanded",b.parentNode.classList.toggle("open"));
+  else if(b.classList.contains("info")){var on=b.closest(".card").classList.toggle("explained");b.setAttribute("aria-expanded",on);}
+});
 window.addEventListener("hashchange",show);
+if(live&&!localStorage.getItem("prefs"))location.hash="setup";
 var lastW=window.innerWidth;
 window.addEventListener("resize",function(){if(window.innerWidth!==lastW){lastW=window.innerWidth;paint();}});
 
