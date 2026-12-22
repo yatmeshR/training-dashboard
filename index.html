@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Training 2027</title>
+<title>PacePulse: running dashboard</title>
 <link rel="icon" href="data:,">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -103,6 +103,23 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
   .big{font-size:38px}
   .card{padding:18px;border-radius:18px}
 }
+/* sign-in, settings */
+.welcome{max-width:560px;margin:6vh auto 0;display:flex;flex-direction:column;gap:18px}
+.welcome p{color:var(--mute);font-size:15px}
+.welcome ul{padding-left:18px;color:var(--mute)}
+.btn{display:inline-block;align-self:flex-start;border:0;border-radius:12px;padding:12px 20px;font:800 14px Manrope,system-ui,sans-serif;cursor:pointer;background:var(--accent);color:#0B1020}
+.btn:hover{text-decoration:none;filter:brightness(1.08)}
+.btn.strava{background:#FC5200;color:#fff}
+.btn.quiet{background:transparent;color:var(--text);border:1px solid var(--line)}
+.alert{border:1px solid var(--tempo);border-radius:12px;padding:12px 14px;color:var(--text)!important}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:13px}
+input[type=number],input[type=date],input[type=text]{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;color-scheme:dark;max-width:220px}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.days label{flex-direction:row;align-items:center;gap:6px;background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+body.signed-out nav{display:none}
+body.signed-out main{padding-left:32px}
+@media (max-width:760px){body.signed-out main{padding-left:14px}}
 </style>
 </head>
 <body>
@@ -110,12 +127,10 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 <main><div id="view"></div><footer></footer></main>
 <div id="tip" role="status"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#4A6FE0"/></linearGradient></defs></svg>
-<script src="data.js"></script>
 <script>
-(function(){
 "use strict";
-if(!window.DATA){document.getElementById("view").textContent="data.js is missing. Keep it in the same folder as index.html.";return;}
-var D=window.DATA, DAY=864e5;
+function startDashboard(D,live){
+var DAY=864e5;
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 var TYPES=[["Easy","var(--easy)"],["Tempo","var(--tempo)"],["Intervals","var(--int)"],["Long run","var(--long)"],["Unclassified","var(--unc)"]];
 
@@ -156,7 +171,7 @@ function card(title,big,unit,body,src,cls){
   return '<section class="card'+(cls?" "+cls:"")+'"><h2>'+title+'</h2><div class="big">'+big+(unit?"<small>"+unit+"</small>":"")+"</div>"+(body||"")+'<div class="src">'+(src||SRC)+"</div></section>";
 }
 function screen(headline,cards){
-  var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:"Half marathon",year:"Year review",recovery:"Recovery"}[current];
+  var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:"Half marathon",year:"Year review",settings:"Settings",recovery:"Recovery"}[current];
   var marked=headline.replace(/(\d+(?:\.\d+)?(?: km)?)(?![\d.]| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g,"<b>$1</b>");
   return '<div class="screen"><header class="head"><p class="eyebrow">'+label+"</p><h1>"+marked+'</h1></header><div class="grid">'+cards.join("")+"</div></div>";
 }
@@ -288,7 +303,9 @@ function at(samples,d,col){
   return samples[samples.length-1][col];
 }
 function analysis(){
-  var A=D.analysis,r=runs.filter(function(x){return x.id===A.id;})[0],S=A.samples,hr=A.columns.indexOf("heartRate"),cards=[];
+  var A=D.analysis,r=A&&runs.filter(function(x){return x.id===A.id;})[0];
+  if(!r||A.samples.length<3)return screen("No run with enough detail to analyse yet.",[]);
+  var S=A.samples,hr=A.columns.indexOf("heartRate"),cards=[];
   var total=S[S.length-1][0],paces=[],alts=S.map(function(s){return [s[0]/1000,s[2]];});
   S.forEach(function(s){var a=Math.max(0,s[0]-150),b=Math.min(total,s[0]+150),dt=at(S,b,1)-at(S,a,1);if(b>a&&dt>0)paces.push([s[0]/1000,dt/(b-a)*1000]);});
   var splits=[];
@@ -303,10 +320,10 @@ function analysis(){
     var hs=S.filter(function(s){return s[hr];}).map(function(s){return [s[0]/1000,s[hr]];});
     var avg=function(a){return sum(a,function(p){return p[1];})/a.length;};
     cards.push(card("Heart rate",Math.round(avg(hs)),"bpm average",line(hs,{yfmt:Math.round,xfmt:xf,color:"var(--int)",tip:function(p){return xf(p[0])+"\n"+p[1]+" bpm";}}),SS,"wide"));
-    var z=D.hrZones.zones.map(function(){return 0;});
-    for(var i=1;i<S.length;i++){var v=S[i][hr];D.hrZones.zones.forEach(function(q,j){if(v>=q[0]&&(q[1]==null||v<=q[1]))z[j]+=S[i][1]-S[i-1][1];});}
-    var top=z.indexOf(Math.max.apply(null,z));
-    cards.push(card("Time in zones","Zone "+(top+1),"most time",bars(z.map(function(s,j){return {label:"Z"+(j+1),parts:[{v:s/60}],tip:"Zone "+(j+1)+": "+clock(s)};}))+'<p class="note">Minutes per zone. '+esc(D.hrZones.source)+".</p>",SS));
+    var z=D.hrZones?D.hrZones.zones.map(function(){return 0;}):[];
+    for(var i=1;D.hrZones&&i<S.length;i++){var v=S[i][hr];D.hrZones.zones.forEach(function(q,j){if(v>=q[0]&&(q[1]==null||v<=q[1]))z[j]+=S[i][1]-S[i-1][1];});}
+    if(D.hrZones){var top=z.indexOf(Math.max.apply(null,z));
+    cards.push(card("Time in zones","Zone "+(top+1),"most time",bars(z.map(function(s,j){return {label:"Z"+(j+1),parts:[{v:s/60}],tip:"Zone "+(j+1)+": "+clock(s)};}))+'<p class="note">Minutes per zone. '+esc(D.hrZones.source)+".</p>",SS));}
     var a1=hs.filter(function(p){return p[0]<=half/1000;}),a2=hs.filter(function(p){return p[0]>half/1000;});
     var ef1=1000/p1/avg(a1),ef2=1000/p2/avg(a2),drift=(ef1-ef2)/ef1*100;
     cards.push(card("Heart rate drift",drift.toFixed(1)+"%","second half",'<p class="note">Change in speed per heartbeat from the first half to the second (calculated).</p>',SS));
@@ -322,27 +339,29 @@ function analysis(){
 
 /* ---- Half marathon ---- */
 function halfScreen(){
+  if(!longest)return screen("No runs in Strava yet this year.",[]);
   var goal=D.goal.distanceKm,L=longest.distance/1000,cards=[];
   cards.push(card("Longest run in "+year+" against "+goal+" km",L.toFixed(2),"km",
-    '<div class="meter"><div style="width:'+Math.min(100,L/goal*100)+'%"></div></div><p class="note">'+fd(longest.t)+". "+(goal-L).toFixed(1)+" km to go ("+Math.round(L/goal*100)+"% there). "+stravaLink(longest.id)+"</p>",null,"wide"));
+    '<div class="meter"><div style="width:'+Math.min(100,L/goal*100)+'%"></div></div><p class="note">'+fd(longest.t)+". "+Math.max(0,goal-L).toFixed(1)+" km to go ("+Math.round(L/goal*100)+"% there). "+stravaLink(longest.id)+"</p>",null,"wide"));
   var pts=[];
   for(var w=thisWeek-15*7*DAY;w<=thisWeek;w+=7*DAY){var wr=weekRuns(w);if(wr.length)pts.push([w,Math.max.apply(null,wr.map(dist))/1000]);}
   if(pts.length>1)cards.push(card("Long run trend",pts[pts.length-1][1].toFixed(1),"km, longest in the latest week with a run",
     line(pts,{dots:true,h:170,yfmt:function(v){return Math.round(v)+" km";},xfmt:function(v){return fd(monday(v));},tip:function(p){return "Week of "+fd(p[0])+"\nLongest "+p[1].toFixed(1)+" km";}})+'<p class="note">Longest run of each week over 16 weeks. Weeks with no run in Strava are skipped.</p>',null,"wide"));
   if(D.bestEfforts.length){
     var ten=D.bestEfforts.filter(function(b){return b.label==="10 km";})[0]||D.bestEfforts[D.bestEfforts.length-1];
-    cards.push(card("Best efforts, "+year,clock(ten.seconds),ten.label,'<div class="scroll"><table><tr><th>Distance</th><th class="n">Time</th><th class="n">Pace</th><th class="n">Date</th></tr>'+D.bestEfforts.map(function(b){var m={"400 m":400,"1 km":1000,"1 mile":1609.34,"5 km":5000,"10 km":10000}[b.label];return "<tr><td>"+b.label+'</td><td class="n">'+clock(b.seconds)+'</td><td class="n">'+(m?clock(b.seconds/m*1000)+" /km":"-")+'</td><td class="n"><a href="https://www.strava.com/activities/'+b.id+'" target="_blank" rel="noopener">'+fd(day(b.date))+"</a></td></tr>";}).join("")+"</table></div>","Source: Strava best efforts"));
+    cards.push(card("Best efforts, "+year,clock(ten.seconds),ten.label,'<div class="scroll"><table><tr><th>Distance</th><th class="n">Time</th><th class="n">Pace</th><th class="n">Date</th></tr>'+D.bestEfforts.map(function(b){var m={"400 m":400,"1 km":1000,"1 mile":1609.34,"5 km":5000,"10 km":10000,"Half marathon":21097.5}[b.label];return "<tr><td>"+b.label+'</td><td class="n">'+clock(b.seconds)+'</td><td class="n">'+(m?clock(b.seconds/m*1000)+" /km":"-")+'</td><td class="n"><a href="https://www.strava.com/activities/'+b.id+'" target="_blank" rel="noopener">'+fd(day(b.date))+"</a></td></tr>";}).join("")+"</table></div>",D.bestFrom?"Source: Strava best efforts from your latest "+D.bestFrom+" runs":"Source: Strava best efforts"));
   }
   if(D.plan&&D.plan.length){
     var rows=D.plan.map(function(w){var t=sum(w.sessions,function(s){return s.km;});return '<tr><th colspan="3">Week of '+fd(day(w.weekStart))+": "+t+" km</th></tr>"+w.sessions.map(function(s){return "<tr><td>"+fdw(day(s.date))+"</td><td><b>"+esc(s.type)+'</b><br><span class="note">'+esc(s.note)+'</span></td><td class="n">'+s.km+" km</td></tr>";}).join("");}).join("");
     var peak=sum(D.plan[D.plan.length-1].sessions,function(s){return s.km;});
     cards.push(card("Suggested weekly plan",peak,"km a week by week "+D.plan.length,'<span class="tag">Suggestion, not coaching advice</span><div class="scroll"><table>'+rows+'</table></div><p class="note">Builds toward your '+D.goal.weeklyKm+" km target on "+D.goal.runDays.join(", ")+". Skip or shorten a session if something hurts.</p>","Source: suggested from your recent Strava distances","wide"));
   }
-  return screen("Your longest run is "+L.toFixed(1)+" km, "+(goal-L).toFixed(1)+" km short of the half marathon.",cards);
+  return screen("Your longest run is "+L.toFixed(1)+" km, "+(L<goal?(goal-L).toFixed(1)+" km short of the half marathon.":"past the half marathon distance."),cards);
 }
 
 /* ---- Year review ---- */
 function yearScreen(){
+  if(!yr.length)return screen("No runs in Strava yet in "+year+".",[]);
   var total=sum(yr,dist),perDay={};
   yr.forEach(function(r){perDay[r.t]=(perDay[r.t]||0)+r.distance/1000;});
   var days=Object.keys(perDay).map(Number).sort(function(a,b){return a-b;});
@@ -379,6 +398,16 @@ function recovery(){
   return screen("Recovery from "+fd(day(rows[0].date))+" to "+fd(day(rows[rows.length-1].date))+".",cards);
 }
 
+/* ---- settings (signed-in visitors); choices stay in this browser ---- */
+function settingsScreen(){
+  var g=D.goal;
+  var boxes=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(function(d){return '<label><input type="checkbox" name="day" value="'+d+'"'+(g.runDays.indexOf(d)>-1?" checked":"")+">"+d+"</label>";}).join("");
+  return screen("Set your own target and run days.",[
+    '<section class="card"><h2>Your training</h2><form id="prefs"><label>Weekly target in km<input type="number" name="weeklyKm" min="5" max="200" required value="'+g.weeklyKm+'"></label><div><label>Run days</label><div class="days">'+boxes+'</div></div><label>Half marathon date, if you have one<input type="date" name="raceDate" value="'+esc(g.raceDate||"")+'"></label><label>Goal time, if you have one<input type="text" name="goalTime" maxlength="12" value="'+esc(g.goalTime||"")+'"></label><p class="note" id="prefs-msg">The last day you tick is your long run.</p><button class="btn" type="submit">Save</button></form></section>',
+    '<section class="card"><h2>Your Strava connection</h2><p class="note">Signed in as '+esc(D.athlete.firstName)+'. Your data is read from Strava when you open the page and kept only in this browser.</p><button class="btn quiet" type="button" data-act="reload">Get latest from Strava</button><button class="btn quiet" type="button" data-act="logout">Disconnect Strava</button></section>'
+  ]);
+}
+
 /* ---- navigation ---- */
 var SCREENS=[
   ["today","Today",today,'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
@@ -387,6 +416,7 @@ var SCREENS=[
   ["half","Half",halfScreen,'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'],
   ["year","Year",yearScreen,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']
 ];
+if(live)SCREENS.push(["settings","Settings",settingsScreen,'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>']);
 if(D.recovery&&D.recovery.length)SCREENS.push(["recovery","Recovery",recovery,'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);
 var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),current;
 nav.innerHTML=SCREENS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[3]+"</svg>"+s[1]+"</button>";}).join("");
@@ -415,7 +445,105 @@ document.addEventListener("pointerdown",tipAt);
 window.addEventListener("scroll",function(){tip.style.display="none";},{passive:true});
 
 document.querySelector("footer").innerHTML="Data pulled "+fd(now)+" "+year+". Powered by Strava.";
+view.addEventListener("submit",function(e){
+  if(e.target.id!=="prefs")return;
+  e.preventDefault();
+  var f=e.target,days=[].slice.call(f.querySelectorAll("[name=day]:checked")).map(function(x){return x.value;});
+  if(!days.length){document.getElementById("prefs-msg").textContent="Tick at least one run day.";return;}
+  localStorage.setItem("prefs",JSON.stringify({weeklyKm:+f.weeklyKm.value,runDays:days,raceDate:f.raceDate.value||null,goalTime:f.goalTime.value.trim()||null}));
+  location.hash="today";location.reload();
+});
+view.addEventListener("click",function(e){
+  var act=e.target.getAttribute("data-act");
+  if(act==="reload"){sessionStorage.removeItem("stats");location.hash="today";location.reload();}
+  if(act==="logout"){
+    fetch("/api/logout",{method:"POST"}).then(function(r){
+      if(!r.ok)throw 0;
+      sessionStorage.clear();localStorage.removeItem("prefs");location.replace("/");
+    }).catch(function(){e.target.textContent="Could not disconnect. Try again.";});
+  }
+});
 show();
+}
+
+/* ---- start: a local data.js when opened from disk, otherwise the visitor's own Strava ---- */
+(function(){
+var view=document.getElementById("view");
+function localDate(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function message(title,text,button){
+  document.body.classList.add("signed-out");
+  view.innerHTML='<div class="welcome"><p class="eyebrow">PacePulse</p><h1>'+title+"</h1>"+text+(button||"")+"</div>";
+}
+var connect='<a class="btn strava" href="/api/login">Connect with Strava</a>';
+function welcome(problem){
+  var errors={denied:"Strava access was not approved.",expired:"That sign-in took too long. Please try again.",scope:"Please leave the activity permission ticked, or there is nothing to show.",full:"This app has no free places for new runners right now.",signin:"Strava sign-in did not work. Please try again."};
+  message("Your running, on the way to a half marathon.",
+    (errors[problem]?'<p class="alert">'+errors[problem]+"</p>":"")+
+    "<p>Connect Strava to see your week, your runs, a run analysis and your year.</p><ul><li>Only you see your data. It is read when you open the page and is not stored on a server.</li><li>The start and end of your route are removed before it is shown.</li><li>You can disconnect at any time in Settings.</li></ul>",connect);
+}
+
+/* a suggested four weeks, built from the runner's own recent distances */
+function plan(data){
+  var DAY=864e5,order=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],g=data.goal;
+  var today=Date.parse(data.pulled),week=today-((new Date(today).getUTCDay()+6)%7)*DAY;
+  var runs=data.activities.filter(function(a){return /Run$/.test(a.sport);});
+  var recent=runs.filter(function(a){var t=Date.parse(a.start.slice(0,10));return t>=week-28*DAY&&t<week;});
+  var avg=recent.reduce(function(n,a){return n+a.distance;},0)/4000;
+  var longest=recent.reduce(function(n,a){return Math.max(n,a.distance/1000);},0)||3;
+  var start=Math.min(g.weeklyKm,Math.max(8,avg*1.15));
+  var days=order.filter(function(d){return g.runDays.indexOf(d)>-1;});
+  var notes={"Intervals":"Warm up, short brisk repeats with easy jogs between, cool down.","Tempo":"Warm up, a steady block that feels comfortably hard, cool down.","Easy":"Conversational effort, you can speak in full sentences.","Long run":"Conversational effort, you can speak in full sentences."};
+  var shapes={1:["Long run"],2:["Easy","Long run"],3:["Tempo","Easy","Long run"],4:["Intervals","Tempo","Easy","Long run"]};
+  var types=shapes[Math.min(4,days.length)].slice();
+  while(types.length<days.length)types.splice(types.length-1,0,"Easy");
+  var share={"Intervals":.2,"Tempo":.22,"Easy":.2,"Long run":.4};
+  var total=types.reduce(function(n,t){return n+share[t];},0);
+  return [0,1,2,3].map(function(i){
+    var w=week+i*7*DAY,km=start+(g.weeklyKm-start)*i/3;
+    return {weekStart:new Date(w).toISOString().slice(0,10),sessions:days.map(function(d,j){
+      var t=types[j],k=Math.round(km*share[t]/total);
+      if(t==="Long run")k=Math.min(k,Math.round(longest+i+1));
+      return {date:new Date(w+order.indexOf(d)*DAY).toISOString().slice(0,10),type:t,km:Math.max(2,k),note:notes[t]};
+    })};
+  });
+}
+
+function launch(data){
+  var prefs={};
+  try{prefs=JSON.parse(localStorage.getItem("prefs"))||{};}catch(e){}
+  data.pulled=localDate();
+  data.goal={distanceKm:22,stepKm:10,weeklyKm:+prefs.weeklyKm||25,runDays:prefs.runDays||["Tue","Thu","Sat","Sun"],raceDate:prefs.raceDate||null,goalTime:prefs.goalTime||null};
+  data.plan=plan(data);
+  startDashboard(data,true);
+}
+
+if(location.protocol==="file:"){
+  var tag=document.createElement("script");
+  tag.src="data.js";
+  tag.onload=function(){startDashboard(window.DATA,false);};
+  tag.onerror=function(){message("Open the website to connect Strava.","<p>Signing in does not work from a file on disk.</p>");};
+  document.body.appendChild(tag);
+  return;
+}
+
+var problem=new URLSearchParams(location.search).get("error");
+if(problem){history.replaceState(null,"",location.pathname);welcome(problem);return;}
+var cached=null;
+try{cached=JSON.parse(sessionStorage.getItem("stats"));}catch(e){}
+/* reuse for 30 minutes so reloading does not use up Strava's request limit */
+if(cached&&Date.now()-cached.at<18e5){launch(cached.data);return;}
+message("Reading your runs from Strava.","<p>This takes a few seconds.</p>");
+fetch("/api/stats").then(function(r){
+  if(r.status===401){sessionStorage.removeItem("stats");welcome();return;}
+  if(r.status===429){message("Strava is busy.","<p>The app has reached its request limit. Try again in 15 minutes.</p>");return;}
+  if(!r.ok)throw 0;
+  return r.json().then(function(data){
+    if(data.signedOut){welcome();return;}
+    try{sessionStorage.setItem("stats",JSON.stringify({at:Date.now(),data:data}));}catch(e){}
+    document.body.classList.remove("signed-out");
+    launch(data);
+  });
+}).catch(function(){message("Could not load your runs.",'<p>Check your connection and try again.</p>','<a class="btn" href="/">Try again</a>');});
 })();
 </script>
 </body>

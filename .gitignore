@@ -6,3 +6,5 @@
 *.gpx
 *.fit
 export*/
+# personal data stays on this computer
+data.js

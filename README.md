@@ -1,29 +1,26 @@
-# Training dashboard 2027
+# PacePulse
 
-A personal running dashboard built on Strava data. Open `index.html` in a browser; there is no build step. The Manrope font loads from Google Fonts and falls back to a system font offline.
+A running dashboard on the way to a half marathon. Each visitor connects their own Strava account and sees only their own data. Plain HTML, CSS and JavaScript with four small Vercel functions; no build step and no database.
 
-## Refresh
+## Set up
 
-Say this to Claude Code in this folder:
+1. Create an app at https://www.strava.com/settings/api. Set **Authorization Callback Domain** to your site's domain, for example `pacepulse-run.vercel.app` (no `https://`).
+2. In your Vercel project, add these environment variables yourself. Never put them in a file.
+   - `STRAVA_CLIENT_ID`
+   - `STRAVA_CLIENT_SECRET` (mark as sensitive)
+   - `APP_URL`, for example `https://pacepulse-run.vercel.app`
+3. Deploy with `vercel deploy --prod`.
 
-> Refresh my dashboard: pull the latest data, update data.js only, tell me the 3 biggest changes.
+A new Strava app allows one athlete. Raise the limit on the same settings page to invite others; above 10 needs Strava's review. Strava also requires its official "Connect with Strava" button: https://developers.strava.com/guidelines/
 
-## Rules for a refresh
+## How data is handled
 
-- Change `data.js` only. Set `pulled` to the date of the pull.
-- Real data only. Label anything estimated or calculated.
-- `activities`: one entry per activity. Distance in metres, `moving` and `elapsed` in seconds, `gain` in metres, `cadence` in steps per minute or `null`.
-- `analysis`: the latest long run, one `[distanceM, elapsedSeconds, altitudeM]` sample about every 50 m. Use elapsed time: the stream's `moving` flag disagrees with Strava's own moving time. If the run has heart rate, add a `heartRate` column and value; the heart rate, zone and drift cards then appear.
-- `lastRoute`: the latest run. **Remove the first and last 500 m, and every point within 200 m of the real start or finish.** Store only metre offsets from the route's centre, never latitude or longitude.
-- `bestEfforts`: Strava best efforts for the current year.
-- `plan`: a suggestion, not Strava data. Update it when the weeks in it have passed.
-- `shoes`: `{name, distance}` once shoes are added in Strava. `recovery`: `{date, sleepH, hrv, restingHr}` if Tarin is connected. Empty lists hide the cards.
-- Never write tokens or passwords into any file.
+- Strava tokens are kept in an encrypted, HttpOnly cookie in the visitor's browser. Nothing is stored on the server.
+- The first and last 500 m of the latest route, and anything within 200 m of its start or finish, are removed on the server. The browser receives metre offsets, not coordinates.
+- Targets and run days are saved in the visitor's browser.
+- The weekly plan is a suggestion calculated from recent distances, not coaching advice.
+- Best efforts come from the visitor's latest 15 runs.
 
-## Run types
+## Local personal copy
 
-Taken from the activity name (easy, tempo, interval, long). Otherwise 10 km or more is a long run and the rest is "Unclassified". Rename runs in Strava to sort them.
-
-## Privacy
-
-`data.js` holds your first name, activity dates, times and links, and a trimmed route shape. Anyone who has a deployed link can read all of it.
+Opening `index.html` from disk reads `data.js` if it is there. `data.js` is ignored by Git and Vercel.
