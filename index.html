@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Training 2027</title>
+<link rel="icon" href="data:,">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121314;--card:#1D1E20;--accent:#6B93FF;--text:#ECEDEF;--mute:#9A9DA4;--line:#2E3033;
+  --easy:#199E70;--tempo:#C98500;--int:#D55181;--long:#6B93FF;--unc:#6E727A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:400 14px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+nav{position:fixed;left:0;top:0;bottom:0;width:76px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 0;z-index:5}
+nav button{background:none;border:0;color:var(--mute);width:60px;padding:8px 0;border-radius:12px;cursor:pointer;font:600 10px/1.3 inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:4px}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--accent);background:rgba(107,147,255,.12)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{margin-left:76px;padding:32px;max-width:1180px}
+h1{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border-radius:16px;padding:20px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.wide{grid-column:1/-1}
+h2{font-size:13px;font-weight:600;color:var(--mute)}
+.big{font-size:34px;font-weight:800;line-height:1.1}
+.big small{font-size:14px;font-weight:600;color:var(--mute);margin-left:6px}
+.note{color:var(--mute);font-size:13px}
+.src{color:var(--mute);font-size:11px;margin-top:auto;padding-top:4px;border-top:1px solid var(--line)}
+svg.chart{width:100%;display:block;overflow:visible;touch-action:pan-y}
+.chart text{fill:var(--mute);font:11px Manrope,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.tag{display:inline-block;border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:1px 10px;font-size:11px;font-weight:600;align-self:flex-start}
+#tip{position:fixed;pointer-events:none;background:#000;color:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;white-space:pre;z-index:10;display:none}
+footer{margin-top:24px;color:var(--mute);font-size:12px}
+.screen{animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}*{transition:none!important}}
+@media (max-width:760px){
+  nav{top:auto;right:0;width:auto;flex-direction:row;justify-content:space-around;gap:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line)}
+  nav button{width:auto;flex:1}
+  main{margin-left:0;padding:20px 14px 100px}
+  h1{font-size:21px}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .card{padding:16px}
+}
+/* visual layer */
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(107,147,255,.14),transparent 70%),var(--bg);min-height:100vh;-webkit-font-smoothing:antialiased}
+nav{background:rgba(29,30,32,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+nav button{transition:color .2s,background .2s}
+nav button:hover{color:var(--text)}
+nav button[aria-current=page]{background:linear-gradient(160deg,rgba(107,147,255,.26),rgba(107,147,255,.08))}
+main{margin:0 auto;padding:40px 32px 32px 108px}
+header.head{margin-bottom:28px}
+.eyebrow{color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:34px;letter-spacing:-.02em;line-height:1.2;margin:0;max-width:22em;text-wrap:balance}
+h1 b{color:var(--accent);font-weight:800;white-space:nowrap}
+.card{border:1px solid rgba(255,255,255,.06);border-radius:22px;padding:24px;background:linear-gradient(180deg,#222326,var(--card) 45%);box-shadow:0 14px 34px -22px rgba(0,0,0,.9);transition:border-color .2s,transform .2s}
+@media (hover:hover){.card:hover{border-color:rgba(107,147,255,.35);transform:translateY(-2px)}}
+h2{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.big{font-size:44px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.big small{letter-spacing:0}
+.src{border-top-color:rgba(255,255,255,.07);padding-top:10px}
+td{font-variant-numeric:tabular-nums}
+tbody tr:hover td{background:rgba(255,255,255,.025)}
+.tag{background:rgba(107,147,255,.14);border-color:transparent}
+.hero{background:radial-gradient(520px 300px at 100% 0,rgba(107,147,255,.24),transparent 70%),linear-gradient(180deg,#232528,var(--card))}
+.hero-body{display:flex;flex-wrap:wrap;gap:24px 36px;align-items:center}
+.hero-body>div:last-child{flex:1;min-width:240px}
+.ring{width:172px;height:172px;flex:none;margin:0 auto}
+.ring text{font-family:Manrope,system-ui,sans-serif;font-weight:800;fill:var(--text)}
+.ring .sub{font-weight:600;fill:var(--mute);font-size:12px}
+.ring .arc{animation:sweep .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sweep{from{stroke-dasharray:0 1000}}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.04);border-radius:14px;padding:8px 14px}
+.stat b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mute);font-size:11px;font-weight:600}
+.meter{height:14px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.meter div{height:100%;border-radius:99px;background:linear-gradient(90deg,#3F63D6,#8FB0FF);animation:grow .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.map{border-radius:16px;background-color:rgba(0,0,0,.22);background-image:radial-gradient(rgba(255,255,255,.07) 1px,transparent 1px);background-size:16px 16px;padding:8px}
+.chart .bar{transform-box:fill-box;transform-origin:bottom;animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.chart [data-tip]:hover{fill:rgba(255,255,255,.05)}
+.chart rect.cell[data-tip]:hover{stroke:var(--text);fill:var(--accent)}
+@keyframes rise{from{transform:scaleY(0)}}
+@keyframes grow{from{transform:scaleX(0)}}
+.screen{animation:none}
+.head,.grid>*{animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+.grid>:nth-child(2){animation-delay:.06s}.grid>:nth-child(3){animation-delay:.12s}.grid>:nth-child(4){animation-delay:.18s}.grid>:nth-child(n+5){animation-delay:.24s}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:760px){
+  main{padding:22px 14px 100px}
+  h1{font-size:25px}
+  .big{font-size:38px}
+  .card{padding:18px;border-radius:18px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Screens"></nav>
+<main><div id="view"></div><footer></footer></main>
+<div id="tip" role="status"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gbar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0FF"/><stop offset="1" stop-color="#4A6FE0"/></linearGradient></defs></svg>
+<script src="data.js"></script>
+<script>
+(function(){
+"use strict";
+if(!window.DATA){document.getElementById("view").textContent="data.js is missing. Keep it in the same folder as index.html.";return;}
+var D=window.DATA, DAY=864e5;
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"], WD=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var TYPES=[["Easy","var(--easy)"],["Tempo","var(--tempo)"],["Intervals","var(--int)"],["Long run","var(--long)"],["Unclassified","var(--unc)"]];
+
+/* dates are handled as UTC days so time zones never shift them */
+function day(s){var p=s.slice(0,10).split("-");return Date.UTC(+p[0],p[1]-1,+p[2]);}
+function iso(t){return new Date(t).toISOString().slice(0,10);}
+function monday(t){return t-((new Date(t).getUTCDay()+6)%7)*DAY;}
+function fd(t){var d=new Date(t);return d.getUTCDate()+" "+MON[d.getUTCMonth()];}
+function fdw(t){return WD[new Date(t).getUTCDay()]+" "+fd(t);}
+function km(m,p){return (m/1000).toFixed(p==null?1:p);}
+function clock(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=s%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0");}
+function pace(mps){return mps?clock(1000/mps):"-";}
+function sum(a,f){return a.reduce(function(n,x){return n+f(x);},0);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function plural(n,w){return n+" "+w+(n===1?"":"s");}
+
+var now=day(D.pulled), year=new Date(now).getUTCFullYear();
+var runs=D.activities.filter(function(a){return /Run$/.test(a.sport);}).sort(function(a,b){return a.start<b.start?-1:1;});
+runs.forEach(function(r){r.t=day(r.start);});
+var yr=runs.filter(function(r){return r.start.slice(0,4)===String(year);});
+function typeOf(r){
+  var n=r.name.toLowerCase();
+  if(/interval|repeat/.test(n))return "Intervals";
+  if(/tempo|threshold/.test(n))return "Tempo";
+  if(/long/.test(n))return "Long run";
+  if(/easy|recovery/.test(n))return "Easy";
+  return r.distance>=10000?"Long run":"Unclassified";
+}
+function colorOf(type){return TYPES.filter(function(t){return t[0]===type;})[0][1];}
+function weekRuns(w){return runs.filter(function(r){return r.t>=w&&r.t<w+7*DAY;});}
+var dist=function(r){return r.distance;};
+var longest=yr.reduce(function(a,b){return !a||b.distance>a.distance?b:a;},null);
+var thisWeek=monday(now);
+function stravaLink(id){return '<a href="https://www.strava.com/activities/'+esc(id)+'" target="_blank" rel="noopener">View on Strava</a>';}
+var SRC="Source: "+esc(D.source);
+
+function card(title,big,unit,body,src,cls){
+  return '<section class="card'+(cls?" "+cls:"")+'"><h2>'+title+'</h2><div class="big">'+big+(unit?"<small>"+unit+"</small>":"")+"</div>"+(body||"")+'<div class="src">'+(src||SRC)+"</div></section>";
+}
+function screen(headline,cards){
+  var label={today:"Today, "+fdw(now),runs:"Runs",analysis:"Run analysis",half:"Half marathon",year:"Year review",recovery:"Recovery"}[current];
+  var marked=headline.replace(/(\d+(?:\.\d+)?(?: km)?)(?![\d.]| (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))/g,"<b>$1</b>");
+  return '<div class="screen"><header class="head"><p class="eyebrow">'+label+"</p><h1>"+marked+'</h1></header><div class="grid">'+cards.join("")+"</div></div>";
+}
+function stat(v,l){return '<div class="stat"><b>'+v+"</b><span>"+l+"</span></div>";}
+function ring(done,target){
+  var r=74,c=2*Math.PI*r,f=Math.min(1,done/target);
+  return '<svg class="ring" viewBox="0 0 172 172" role="img" aria-label="'+done.toFixed(1)+" of "+target+' km"><circle cx="86" cy="86" r="'+r+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/>'+
+    (f?'<circle class="arc" cx="86" cy="86" r="'+r+'" fill="none" stroke="var(--accent)" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+f*c+" "+c+'" transform="rotate(-90 86 86)"/>':"")+
+    '<text x="86" y="90" text-anchor="middle" font-size="30">'+Math.round(f*100)+'%</text><text class="sub" x="86" y="112" text-anchor="middle">of '+target+" km</text></svg>";
+}
+
+/* ---- charts ---- */
+var charts=[],gradId=0;
+/* Charts are drawn after insertion so text stays readable at any card width. */
+function chart(h,draw){charts.push({h:h,draw:draw});return '<div data-chart="'+(charts.length-1)+'" style="min-height:'+h+'px"></div>';}
+function paint(){
+  document.querySelectorAll("[data-chart]").forEach(function(el){
+    var c=charts[el.dataset.chart],w=el.clientWidth;
+    el.innerHTML='<svg class="chart" viewBox="0 0 '+w+" "+c.h+'" height="'+c.h+'">'+c.draw(w,c.h)+"</svg>";
+  });
+}
+function tipAttr(s){return ' data-tip="'+esc(s)+'"';}
+/* items: {label, parts:[{v,color}], tip} */
+function bars(items,opt){
+  opt=opt||{};
+  return chart(opt.h||170,function(w,h){
+    var max=Math.max(opt.target||0,Math.max.apply(null,items.map(function(i){return sum(i.parts,function(p){return p.v;});})))||1;
+    var L=28,B=18,ph=h-B-8,step=(w-L)/items.length,bw=Math.min(36,step*.65),o="";
+    [0,.5,1].forEach(function(f){var y=8+ph*(1-f);o+='<line x1="'+L+'" x2="'+w+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="0" y="'+(y+4)+'">'+Math.round(max*f)+"</text>";});
+    var every=Math.ceil(36/step);
+    items.forEach(function(it,i){
+      var x=L+step*i+(step-bw)/2,y=8+ph;
+      var shown=it.parts.filter(function(p){return p.v>0;}),g="";
+      shown.forEach(function(p,j){
+        var bh=p.v/max*ph;y-=bh;var top=j===shown.length-1,hh=Math.max(1,bh-(top?0:2)),yy=y+bh-hh,rr=top?Math.min(5,hh,bw/2):0;
+        g+='<path fill="'+(p.color||"url(#gbar)")+'" d="M'+x+" "+(yy+hh)+"V"+(yy+rr)+"Q"+x+" "+yy+" "+(x+rr)+" "+yy+"H"+(x+bw-rr)+"Q"+(x+bw)+" "+yy+" "+(x+bw)+" "+(yy+rr)+"V"+(yy+hh)+'Z"/>';
+      });
+      o+='<g class="bar" style="animation-delay:'+(i*25)+'ms">'+g+"</g>";
+      if(i%every===0)o+='<text x="'+(x+bw/2)+'" y="'+(h-4)+'" text-anchor="middle">'+it.label+"</text>";
+      o+='<rect x="'+(L+step*i)+'" y="0" width="'+step+'" height="'+h+'" fill="transparent"'+tipAttr(it.tip)+"/>";
+    });
+    if(opt.target){var ty=8+ph*(1-opt.target/max);o+='<line x1="'+L+'" x2="'+w+'" y1="'+ty+'" y2="'+ty+'" stroke="var(--text)" stroke-dasharray="4 4" pointer-events="none"/>';}
+    return o;
+  });
+}
+/* points: [[x,y]]; a full-height strip per point drives the tooltip */
+function line(points,opt){
+  return chart(opt.h||130,function(w,h){
+    var L=40,B=opt.xfmt?18:4,ph=h-B-8,pw=w-L;
+    var xs=points.map(function(p){return p[0];}),ys=points.map(function(p){return p[1];});
+    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    var pad=(y1-y0)*.1||1;y0-=pad;y1+=pad;
+    var X=function(v){return L+(v-x0)/((x1-x0)||1)*pw;},Y=function(v){var f=(v-y0)/(y1-y0);return 8+ph*(opt.invert?f:1-f);};
+    var o="";
+    [y0+pad,y1-pad].forEach(function(v){o+='<line x1="'+L+'" x2="'+w+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)"/><text x="0" y="'+(Y(v)+4)+'">'+opt.yfmt(v)+"</text>";});
+    var col=opt.color||"var(--accent)",gid="area"+(++gradId),pts=points.map(function(p){return X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1);}).join(" ");
+    o+='<defs><linearGradient id="'+gid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+';stop-opacity:.3"/><stop offset="1" style="stop-color:'+col+';stop-opacity:0"/></linearGradient></defs>';
+    o+='<polygon fill="url(#'+gid+')" points="'+X(x0)+","+(8+ph)+" "+pts+" "+X(x1)+","+(8+ph)+'"/>';
+    o+='<polyline fill="none" stroke="'+col+'" stroke-width="2" stroke-linejoin="round" points="'+pts+'"/>';
+    if(opt.dots)points.forEach(function(p){o+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="3.5" fill="var(--accent)"/>';});
+    if(opt.xfmt)[x0,(x0+x1)/2,x1].forEach(function(v,i){o+='<text x="'+X(v)+'" y="'+(h-3)+'" text-anchor="'+["start","middle","end"][i]+'">'+opt.xfmt(v)+"</text>";});
+    points.forEach(function(p,i){
+      var a=i?(X(points[i-1][0])+X(p[0]))/2:L,b=i<points.length-1?(X(p[0])+X(points[i+1][0]))/2:w;
+      o+='<rect x="'+a+'" y="0" width="'+Math.max(1,b-a)+'" height="'+h+'" fill="transparent"'+tipAttr(opt.tip(p,i))+"/>";
+    });
+    return o;
+  });
+}
+function routeMap(segments){
+  var all=[].concat.apply([],segments);
+  if(!all.length)return "";
+  return '<div class="map">'+chart(220,function(w,h){
+    var xs=all.map(function(p){return p[0];}),ys=all.map(function(p){return p[1];});
+    var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+    var s=Math.min((w-16)/((x1-x0)||1),(h-16)/((y1-y0)||1)),ox=(w-(x1-x0)*s)/2,oy=(h-(y1-y0)*s)/2;
+    return [[10,.18],[3,1]].map(function(k){return segments.map(function(g){return '<polyline fill="none" stroke="var(--accent)" stroke-width="'+k[0]+'" opacity="'+k[1]+'" stroke-linejoin="round" stroke-linecap="round" points="'+g.map(function(p){return (ox+(p[0]-x0)*s).toFixed(1)+","+(h-oy-(p[1]-y0)*s).toFixed(1);}).join(" ")+'"/>';}).join("");}).join("")+'<text x="0" y="12">North is up</text>';
+  })+"</div>";
+}
+function legend(used){return '<div class="legend">'+TYPES.filter(function(t){return used[t[0]];}).map(function(t){return '<span><i style="background:'+t[1]+'"></i>'+t[0]+"</span>";}).join("")+"</div>";}
+
+/* ---- Today ---- */
+function today(){
+  var wk=weekRuns(thisWeek),done=sum(wk,dist)/1000,target=D.goal.weeklyKm,cards=[];
+  var days=[0,1,2,3,4,5,6].map(function(i){var t=thisWeek+i*DAY,m=sum(wk.filter(function(r){return r.t===t;}),dist)/1000;return {label:WD[new Date(t).getUTCDay()],parts:[{v:m}],tip:fdw(t)+": "+m.toFixed(1)+" km"};});
+  var weeks=[5,4,3,2,1,0].map(function(n){var w=thisWeek-n*7*DAY,m=sum(weekRuns(w),dist)/1000;return {label:fd(w),parts:[{v:m}],tip:"Week of "+fd(w)+": "+m.toFixed(1)+" km"};});
+  cards.push(card("This week against your "+target+" km target",done.toFixed(1),"km run",
+    '<div class="hero-body">'+ring(done,target)+'<div><p class="note">'+(done?"By day, "+fd(thisWeek)+" to "+fd(thisWeek+6*DAY)+".":"No runs yet this week. Last six weeks below, dashed line is the target.")+"</p>"+(done?bars(days):bars(weeks,{target:target}))+"</div></div>",null,"wide hero"));
+  var last=runs[runs.length-1];
+  if(last){
+    var rt=D.lastRoute&&D.lastRoute.id===last.id?D.lastRoute.segments:[];
+    cards.push(card("Last run, "+fdw(last.t),km(last.distance,2),"km",
+      '<div class="stats">'+stat(clock(last.moving),"moving time")+stat(pace(last.distance/last.moving),"per km")+stat(Math.round(last.gain)+" m","elevation gain")+'</div><p class="note">'+stravaLink(last.id)+"</p>"+routeMap(rt)+(rt.length?'<p class="note">The start, the finish and the area around them are removed for privacy.</p>':""),
+      "Source: Strava GPS and activity summary"));
+  }
+  if(D.goal.raceDate){
+    var left=Math.ceil((day(D.goal.raceDate)-now)/DAY);
+    cards.push(card("Race countdown",left,"days",'<p class="note">Half marathon on '+fd(day(D.goal.raceDate))+(D.goal.goalTime?", goal "+esc(D.goal.goalTime):"")+".</p>","Source: your race date"));
+  }
+  var next=null;
+  (D.plan||[]).forEach(function(w){w.sessions.forEach(function(s){if(!next&&day(s.date)>=now&&!runs.some(function(r){return r.t===day(s.date);}))next=s;});});
+  if(next)cards.push(card("Next session, "+fdw(day(next.date)),next.km,"km "+esc(next.type.toLowerCase()),'<span class="tag">Suggestion</span><p class="note">'+esc(next.note)+"</p>","Source: suggested plan, not from Strava"));
+  var head=(done?done.toFixed(1)+" km done this week, "+Math.max(0,target-done).toFixed(1)+" km to your target":"A new week with "+target+" km to run")+(next?"; next up is "+next.type.toLowerCase()+" on "+WD[new Date(day(next.date)).getUTCDay()]:"")+".";
+  return screen(head,cards);
+}
+
+/* ---- Runs ---- */
+function runsScreen(){
+  var start=thisWeek-7*7*DAY,list=runs.filter(function(r){return r.t>=start;}),used={},byType={};
+  list.forEach(function(r){var k=typeOf(r);used[k]=1;byType[k]=byType[k]||[];byType[k].push(r);});
+  var weeks=[0,1,2,3,4,5,6,7].map(function(i){
+    var w=start+i*7*DAY,wr=weekRuns(w),tot=sum(wr,dist);
+    var parts=TYPES.map(function(t){return {v:sum(wr.filter(function(r){return typeOf(r)===t[0];}),dist)/1000,color:t[1]};});
+    return {label:fd(w),parts:parts,tip:"Week of "+fd(w)+(i===7?" (in progress)":"")+"\n"+km(tot)+" km, "+plural(wr.length,"run")};
+  });
+  var total=sum(list,dist),active=weeks.filter(function(w){return sum(w.parts,function(p){return p.v;})>0;}).length;
+  var rule='<p class="note">A run is typed from its name (easy, tempo, interval, long). Without one, 10 km or more counts as a long run and anything shorter is Unclassified.</p>';
+  var split=TYPES.filter(function(t){return used[t[0]];}).map(function(t){var m=sum(byType[t[0]],dist);return "<tr><td>"+t[0]+'</td><td class="n">'+byType[t[0]].length+'</td><td class="n">'+km(m)+' km</td><td class="n">'+Math.round(m/total*100)+"%</td></tr>";}).join("");
+  var rows=list.slice().reverse().map(function(r){var k=typeOf(r);return "<tr><td>"+fdw(r.t)+'</td><td><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;background:'+colorOf(k)+'"></i>'+k+(r.treadmill?" (treadmill)":"")+'</td><td class="n">'+km(r.distance,2)+' km</td><td class="n">'+pace(r.distance/r.moving)+" /km</td></tr>";}).join("");
+  return screen(plural(list.length,"run")+" and "+km(total)+" km in the last 8 weeks.",[
+    card("Weekly distance, last 8 weeks",km(total/8),"km a week on average",bars(weeks,{target:D.goal.weeklyKm,h:200})+legend(used)+'<p class="note">Dashed line: '+D.goal.weeklyKm+" km target. Runs in "+active+" of 8 weeks; the current week is still open.</p>",null,"wide"),
+    card("Split by run type",list.length,"runs",'<div class="scroll"><table><tr><th>Type</th><th class="n">Runs</th><th class="n">Distance</th><th class="n">Share</th></tr>'+split+"</table></div>"+rule),
+    card("Sessions",list.length,"in 8 weeks",'<div class="scroll" style="max-height:360px;overflow:auto"><table><tr><th>Date</th><th>Type</th><th class="n">Distance</th><th class="n">Pace</th></tr>'+rows+"</table></div>")
+  ]);
+}
+
+/* ---- Run analysis ---- */
+function at(samples,d,col){
+  for(var i=1;i<samples.length;i++)if(samples[i][0]>=d){var a=samples[i-1],b=samples[i],f=(d-a[0])/((b[0]-a[0])||1);return a[col]+(b[col]-a[col])*f;}
+  return samples[samples.length-1][col];
+}
+function analysis(){
+  var A=D.analysis,r=runs.filter(function(x){return x.id===A.id;})[0],S=A.samples,hr=A.columns.indexOf("heartRate"),cards=[];
+  var total=S[S.length-1][0],paces=[],alts=S.map(function(s){return [s[0]/1000,s[2]];});
+  S.forEach(function(s){var a=Math.max(0,s[0]-150),b=Math.min(total,s[0]+150),dt=at(S,b,1)-at(S,a,1);if(b>a&&dt>0)paces.push([s[0]/1000,dt/(b-a)*1000]);});
+  var splits=[];
+  for(var d=0;d<total-50;d+=1000){var e=Math.min(total,d+1000),sec=at(S,e,1)-at(S,d,1);splits.push({n:splits.length+1,len:e-d,sec:sec,pace:sec/(e-d)*1000,up:at(S,e,2)-at(S,d,2)});}
+  var full=splits.filter(function(s){return s.len>999;});
+  var half=total/2,p1=at(S,half,1)/half*1000,p2=(S[S.length-1][1]-at(S,half,1))/(total-half)*1000,diff=p2-p1;
+  var xf=function(v){return v.toFixed(1)+" km";};
+  var SS="Source: Strava activity stream, "+fd(r.t);
+  cards.push(card("Pace",pace(r.distance/r.moving),"/km average",
+    line(paces,{invert:true,yfmt:clock,xfmt:xf,h:180,tip:function(p){return xf(p[0])+"\n"+clock(p[1])+" /km";}})+'<p class="note">Averaged over 300 m. Higher on the chart is faster. Uses elapsed time, so short stops are included.</p>',SS,"wide"));
+  if(hr>-1){
+    var hs=S.filter(function(s){return s[hr];}).map(function(s){return [s[0]/1000,s[hr]];});
+    var avg=function(a){return sum(a,function(p){return p[1];})/a.length;};
+    cards.push(card("Heart rate",Math.round(avg(hs)),"bpm average",line(hs,{yfmt:Math.round,xfmt:xf,color:"var(--int)",tip:function(p){return xf(p[0])+"\n"+p[1]+" bpm";}}),SS,"wide"));
+    var z=D.hrZones.zones.map(function(){return 0;});
+    for(var i=1;i<S.length;i++){var v=S[i][hr];D.hrZones.zones.forEach(function(q,j){if(v>=q[0]&&(q[1]==null||v<=q[1]))z[j]+=S[i][1]-S[i-1][1];});}
+    var top=z.indexOf(Math.max.apply(null,z));
+    cards.push(card("Time in zones","Zone "+(top+1),"most time",bars(z.map(function(s,j){return {label:"Z"+(j+1),parts:[{v:s/60}],tip:"Zone "+(j+1)+": "+clock(s)};}))+'<p class="note">Minutes per zone. '+esc(D.hrZones.source)+".</p>",SS));
+    var a1=hs.filter(function(p){return p[0]<=half/1000;}),a2=hs.filter(function(p){return p[0]>half/1000;});
+    var ef1=1000/p1/avg(a1),ef2=1000/p2/avg(a2),drift=(ef1-ef2)/ef1*100;
+    cards.push(card("Heart rate drift",drift.toFixed(1)+"%","second half",'<p class="note">Change in speed per heartbeat from the first half to the second (calculated).</p>',SS));
+  }
+  cards.push(card("Elevation",Math.round(r.gain),"m gained",line(alts,{yfmt:function(v){return Math.round(v)+" m";},xfmt:xf,color:"var(--easy)",tip:function(p){return xf(p[0])+"\n"+p[1]+" m";}}),SS));
+  cards.push(card("First half against second half",(diff>0?"+":"-")+Math.round(Math.abs(diff))+" s","per km "+(diff>0?"slower":"faster"),'<p class="note">First half '+clock(p1)+" /km, second half "+clock(p2)+" /km (calculated from the stream).</p>",SS));
+  var fast=Math.min.apply(null,full.map(function(s){return s.pace;})),slow=Math.max.apply(null,full.map(function(s){return s.pace;}));
+  var rows=splits.map(function(s){return "<tr><td>"+(s.len>999?s.n:(s.len/1000).toFixed(2)+" km")+"</td><td>"+'<div style="height:8px;border-radius:4px;background:var(--accent);width:'+Math.round(Math.min(1,fast/s.pace)*100)+'%"></div></td><td class="n">'+clock(s.pace)+' /km</td><td class="n">'+(Math.round(s.up)>0?"+":"")+Math.round(s.up)+" m</td></tr>";}).join("");
+  cards.push(card("Kilometre splits",clock(fast),"fastest full km",'<div class="scroll"><table><tr><th>Km</th><th style="width:50%">Speed</th><th class="n">Pace</th><th class="n">Elevation</th></tr>'+rows+'</table></div><p class="note">Slowest full km: '+clock(slow)+" /km. Splits are calculated from the stream.</p>",SS,"wide"));
+  if(hr<0)cards.push('<p class="note wide">No heart rate was recorded for this run in Strava, so heart rate, zones and drift are not shown. '+stravaLink(r.id)+"</p>");
+  return screen("Your "+km(r.distance)+" km run on "+fd(r.t)+" was "+Math.round(Math.abs(diff))+" seconds per km "+(diff>0?"slower":"faster")+" in its second half.",cards);
+}
+
+/* ---- Half marathon ---- */
+function halfScreen(){
+  var goal=D.goal.distanceKm,L=longest.distance/1000,cards=[];
+  cards.push(card("Longest run in "+year+" against "+goal+" km",L.toFixed(2),"km",
+    '<div class="meter"><div style="width:'+Math.min(100,L/goal*100)+'%"></div></div><p class="note">'+fd(longest.t)+". "+(goal-L).toFixed(1)+" km to go ("+Math.round(L/goal*100)+"% there). "+stravaLink(longest.id)+"</p>",null,"wide"));
+  var pts=[];
+  for(var w=thisWeek-15*7*DAY;w<=thisWeek;w+=7*DAY){var wr=weekRuns(w);if(wr.length)pts.push([w,Math.max.apply(null,wr.map(dist))/1000]);}
+  if(pts.length>1)cards.push(card("Long run trend",pts[pts.length-1][1].toFixed(1),"km, longest in the latest week with a run",
+    line(pts,{dots:true,h:170,yfmt:function(v){return Math.round(v)+" km";},xfmt:function(v){return fd(monday(v));},tip:function(p){return "Week of "+fd(p[0])+"\nLongest "+p[1].toFixed(1)+" km";}})+'<p class="note">Longest run of each week over 16 weeks. Weeks with no run in Strava are skipped.</p>',null,"wide"));
+  if(D.bestEfforts.length){
+    var ten=D.bestEfforts.filter(function(b){return b.label==="10 km";})[0]||D.bestEfforts[D.bestEfforts.length-1];
+    cards.push(card("Best efforts, "+year,clock(ten.seconds),ten.label,'<div class="scroll"><table><tr><th>Distance</th><th class="n">Time</th><th class="n">Pace</th><th class="n">Date</th></tr>'+D.bestEfforts.map(function(b){var m={"400 m":400,"1 km":1000,"1 mile":1609.34,"5 km":5000,"10 km":10000}[b.label];return "<tr><td>"+b.label+'</td><td class="n">'+clock(b.seconds)+'</td><td class="n">'+(m?clock(b.seconds/m*1000)+" /km":"-")+'</td><td class="n"><a href="https://www.strava.com/activities/'+b.id+'" target="_blank" rel="noopener">'+fd(day(b.date))+"</a></td></tr>";}).join("")+"</table></div>","Source: Strava best efforts"));
+  }
+  if(D.plan&&D.plan.length){
+    var rows=D.plan.map(function(w){var t=sum(w.sessions,function(s){return s.km;});return '<tr><th colspan="3">Week of '+fd(day(w.weekStart))+": "+t+" km</th></tr>"+w.sessions.map(function(s){return "<tr><td>"+fdw(day(s.date))+"</td><td><b>"+esc(s.type)+'</b><br><span class="note">'+esc(s.note)+'</span></td><td class="n">'+s.km+" km</td></tr>";}).join("");}).join("");
+    var peak=sum(D.plan[D.plan.length-1].sessions,function(s){return s.km;});
+    cards.push(card("Suggested weekly plan",peak,"km a week by week "+D.plan.length,'<span class="tag">Suggestion, not coaching advice</span><div class="scroll"><table>'+rows+'</table></div><p class="note">Builds toward your '+D.goal.weeklyKm+" km target on "+D.goal.runDays.join(", ")+". Skip or shorten a session if something hurts.</p>","Source: suggested from your recent Strava distances","wide"));
+  }
+  return screen("Your longest run is "+L.toFixed(1)+" km, "+(goal-L).toFixed(1)+" km short of the half marathon.",cards);
+}
+
+/* ---- Year review ---- */
+function yearScreen(){
+  var total=sum(yr,dist),perDay={};
+  yr.forEach(function(r){perDay[r.t]=(perDay[r.t]||0)+r.distance/1000;});
+  var days=Object.keys(perDay).map(Number).sort(function(a,b){return a-b;});
+  function streak(keys,step){var best=0,cur=0,end=0,prev=null;keys.forEach(function(k){cur=prev!==null&&k-prev===step?cur+1:1;prev=k;if(cur>=best){best=cur;end=k;}});return {n:best,end:end};}
+  var weekKeys=days.map(monday).filter(function(w,i,a){return a.indexOf(w)===i;});
+  var ws=streak(weekKeys,7*DAY),ds=streak(days,DAY),cards=[];
+  var jan=Date.UTC(year,0,1),g0=monday(jan),dec=Date.UTC(year,11,31),max=Math.max.apply(null,days.map(function(d){return perDay[d];}));
+  var nw=Math.floor((dec-g0)/(7*DAY))+1;
+  var heat='<div class="scroll"><svg class="chart" style="min-width:680px" viewBox="0 0 '+(nw*14)+' 116">';
+  for(var t=jan;t<=dec;t+=DAY){
+    var col=Math.floor((t-g0)/(7*DAY)),row=(new Date(t).getUTCDay()+6)%7,v=perDay[t]||0;
+    heat+='<rect class="cell" x="'+col*14+'" y="'+(16+row*14)+'" width="12" height="12" rx="3" fill="'+(v?"var(--accent)":"var(--line)")+'" opacity="'+(v?(.35+.65*v/max).toFixed(2):(t>now?.35:1))+'"'+tipAttr(fdw(t)+": "+(v?v.toFixed(1)+" km":t>now?"not yet":"no run"))+"/>";
+    if(new Date(t).getUTCDate()===1)heat+='<text x="'+col*14+'" y="10">'+MON[new Date(t).getUTCMonth()]+"</text>";
+  }
+  heat+="</svg></div>";
+  cards.push(card("Days you ran in "+year,days.length,"days",heat+'<p class="note">Brighter means further. Scroll sideways on a narrow screen.</p>',null,"wide"));
+  var months=MON.map(function(m,i){var mr=yr.filter(function(r){return new Date(r.t).getUTCMonth()===i;}),v=sum(mr,dist)/1000;return {label:m,parts:[{v:v}],tip:m+": "+v.toFixed(1)+" km, "+plural(mr.length,"run")};});
+  var bm=months.reduce(function(a,b){return b.parts[0].v>a.parts[0].v?b:a;});
+  cards.push(card("Distance by month",km(total),"km in "+year,bars(months,{h:200})+'<p class="note">Best month: '+bm.tip+". Walks are not included.</p>",null,"wide"));
+  cards.push(card("Longest weekly streak",ws.n,ws.n===1?"week":"weeks",'<p class="note">Consecutive weeks with at least one run, ending the week of '+fd(ws.end)+". Longest daily streak: "+plural(ds.n,"day")+", ending "+fd(ds.end)+".</p>"));
+  var bw=weekKeys.map(function(w){return {w:w,m:sum(weekRuns(w),dist),n:weekRuns(w).length};}).reduce(function(a,b){return b.m>a.m?b:a;});
+  cards.push(card("Biggest week",km(bw.m),"km",'<p class="note">Week of '+fd(bw.w)+", "+plural(bw.n,"run")+".</p>"+bars([0,1,2,3,4,5,6].map(function(i){var d=bw.w+i*DAY,v=perDay[d]||0;return {label:WD[new Date(d).getUTCDay()],parts:[{v:v}],tip:fdw(d)+": "+v.toFixed(1)+" km"};}),{h:110})));
+  (D.shoes||[]).forEach(function(s){cards.push(card("Shoe mileage: "+esc(s.name),km(s.distance,0),"km","","Source: Strava gear"));});
+  return screen("You ran "+km(total)+" km over "+plural(yr.length,"run")+" in "+year+".",cards);
+}
+
+/* ---- Recovery: appears only when data.js has recovery rows {date, sleepH, hrv, restingHr} ---- */
+function recovery(){
+  var rows=D.recovery,cards=[];
+  [["sleepH","Sleep","hours"],["hrv","Heart rate variability","ms"],["restingHr","Resting heart rate","bpm"]].forEach(function(k){
+    var p=rows.filter(function(r){return r[k[0]]!=null;}).map(function(r){return [day(r.date),r[k[0]]];});
+    if(p.length)cards.push(card(k[1],p[p.length-1][1],k[2]+" on "+fd(p[p.length-1][0]),line(p,{yfmt:function(v){return Math.round(v);},xfmt:fd,tip:function(q){return fd(q[0])+": "+q[1]+" "+k[2];}}),"Source: Tarin"));
+  });
+  return screen("Recovery from "+fd(day(rows[0].date))+" to "+fd(day(rows[rows.length-1].date))+".",cards);
+}
+
+/* ---- navigation ---- */
+var SCREENS=[
+  ["today","Today",today,'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
+  ["runs","Runs",runsScreen,'<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+  ["analysis","Analysis",analysis,'<path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/>'],
+  ["half","Half",halfScreen,'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>'],
+  ["year","Year",yearScreen,'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']
+];
+if(D.recovery&&D.recovery.length)SCREENS.push(["recovery","Recovery",recovery,'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);
+var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),current;
+nav.innerHTML=SCREENS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[3]+"</svg>"+s[1]+"</button>";}).join("");
+function show(){
+  var id=location.hash.slice(1),s=SCREENS.filter(function(x){return x[0]===id;})[0]||SCREENS[0];
+  current=s[0];charts=[];tip.style.display="none";
+  view.innerHTML=s[2]();paint();window.scrollTo(0,0);
+  nav.querySelectorAll("button").forEach(function(b){if(b.dataset.go===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
+}
+nav.addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.go;});
+window.addEventListener("hashchange",show);
+var lastW=window.innerWidth;
+window.addEventListener("resize",function(){if(window.innerWidth!==lastW){lastW=window.innerWidth;paint();}});
+
+/* one tooltip for hover (mouse) and tap (touch) */
+function tipAt(e){
+  var el=e.target.closest&&e.target.closest("[data-tip]");
+  if(!el){tip.style.display="none";return;}
+  tip.textContent=el.getAttribute("data-tip");tip.style.display="block";
+  var w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(4,Math.min(window.innerWidth-w-4,e.clientX-w/2))+"px";
+  tip.style.top=(e.clientY-h-14<4?e.clientY+18:e.clientY-h-14)+"px";
+}
+document.addEventListener("pointermove",tipAt);
+document.addEventListener("pointerdown",tipAt);
+window.addEventListener("scroll",function(){tip.style.display="none";},{passive:true});
+
+document.querySelector("footer").innerHTML="Data pulled "+fd(now)+" "+year+". Powered by Strava.";
+show();
+})();
+</script>
+</body>
+</html>

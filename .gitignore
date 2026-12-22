@@ -1,0 +1,8 @@
+.env*
+.vercel
+.claude/
+*.zip
+*.csv
+*.gpx
+*.fit
+export*/
