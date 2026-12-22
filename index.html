@@ -134,6 +134,8 @@ a.tile:hover{text-decoration:none;border-color:rgba(107,147,255,.45)}
 .tile p{color:var(--mute);font-size:12px}
 .tile .meter{height:8px;margin-top:auto}
 .tile.wide{grid-column:1/-1}
+.advice{font-size:16px;font-weight:600}
+.reasons{padding-left:18px;color:var(--mute);font-size:13px}
 .ultra b{display:block;margin-bottom:4px}
 .bests{display:flex;flex-wrap:wrap;gap:10px}
 .bests div{background:rgba(255,255,255,.04);border-radius:14px;padding:8px 14px}
@@ -196,7 +198,7 @@ button.run{cursor:pointer}
 .info{position:absolute;top:16px;right:16px;width:26px;height:26px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute);font:800 13px Manrope,system-ui,sans-serif;cursor:pointer}
 .info[aria-expanded=true]{color:var(--accent);border-color:var(--accent)}
 .card h2{padding-right:30px}
-@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:12px}.tile .num{font-size:24px}nav button{font-size:10px}#gear{margin-top:0}.hero .big{font-size:52px}}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{padding:12px}.tile .num{font-size:24px}nav button{font-size:9.5px;padding-left:0;padding-right:0;min-width:0}#gear{margin-top:0}.hero .big{font-size:52px}}
 /* screen sizes: phone up to 760px, tablet 761 to 1099px, desktop from 1100px */
 main{max-width:1280px}
 .tiles{display:flex;flex-wrap:wrap;gap:12px}
@@ -726,6 +728,8 @@ function dashPage(){
   if(up)tiles.push(tile("today",day(up.date)===now?"Today":"Next, "+fdw(day(up.date)),up.km,"km",up.type+", suggested"));
   var last=runs[runs.length-1];
   if(last)tiles.push(tile("runs","Last run",km(last.distance,2),"km",fdw(last.t)+", "+pace(last.distance/last.moving)+" /km"));
+  var rec=recoveryStatus();
+  tiles.push(tile("recovery","Recovery",rec.level,"",rec.advice));
   if(longest)tiles.push(tile("progress","Longest run",km(longest.distance),"of "+num(G)+" km",fd(longest.t),'<div class="meter"><div style="width:'+Math.min(100,longest.distance/10/G)+'%"></div></div>',"","goal"));
   var prev=(sum(weekRuns(thisWeek-14*DAY),dist)+sum(weekRuns(thisWeek-21*DAY),dist)+sum(weekRuns(thisWeek-28*DAY),dist)+sum(weekRuns(thisWeek-35*DAY),dist))/4000;
   var lastWk=sum(weekRuns(thisWeek-7*DAY),dist)/1000;
@@ -744,6 +748,64 @@ function dashPage(){
   var usable=runs.slice().reverse().filter(function(r){return fromRun(r);})[0];
   var predicted=usable?'<section class="tile wide"><h2>Predicted from your run on '+fd(usable.t)+"</h2>"+runPrediction(usable)+"</section>":"";
   return page("Dashboard",done.toFixed(1)+" km this week and "+km(sum(list,dist))+" km in "+thisYear+".",'<div class="tiles">'+tiles.join("")+predicted+chartTile+bests+'</div><p class="note foot">Source: '+esc(D.source)+". Plan, fitness and time estimates are calculated, not from "+esc(D.source)+".</p>");
+}
+
+/* ---- recovery: from training, plus the runner's own check-in (kept in this browser) ---- */
+function checkins(){try{return JSON.parse(localStorage.getItem("checkins"))||{};}catch(e){return {};}}
+function recoveryStatus(){
+  var all=checkins(),today=all[iso(now)]||null,points=0,reasons=[];
+  function add(n,text){points+=n;reasons.push(text);}
+  var f=fitness();
+  if(f){
+    var x=f[f.length-1],form=Math.round(x[1]-x[2]);
+    if(form<-20)add(2,"Fatigue is well above your fitness (form "+form+").");
+    else if(form<-10)add(1,"Fatigue is above your fitness (form "+form+").");
+  }
+  var inRow=0;for(var t=now-DAY;runsOn(t).length;t-=DAY)inRow++;
+  if(inRow>=3)add(1,"You ran "+inRow+" days in a row.");
+  var wk=function(n){return sum(weekRuns(thisWeek-n*7*DAY),dist);},base=(wk(2)+wk(3)+wk(4)+wk(5))/4;
+  if(base&&wk(1)>base*1.3)add(1,"Last week was a big jump in distance.");
+  if(today){
+    if(today.sleep!=null&&today.sleep<6)add(2,"You slept under 6 hours.");
+    else if(today.sleep!=null&&today.sleep<7)add(1,"You slept under 7 hours.");
+    if(today.soreness>=4)add(2,"You reported heavy soreness.");
+    else if(today.soreness===3)add(1,"You reported some soreness.");
+    var earlier=Object.keys(all).filter(function(d){return d<iso(now)&&all[d].rhr;}).sort().slice(-14);
+    if(today.rhr&&earlier.length>=5){
+      var usual=sum(earlier,function(d){return all[d].rhr;})/earlier.length,up=Math.round(today.rhr-usual);
+      if(up>=10)add(2,"Resting heart rate is "+up+" bpm above your usual.");
+      else if(up>=5)add(1,"Resting heart rate is "+up+" bpm above your usual.");
+    }
+  }
+  var level=points>=4?"Rest":points>=2?"Go easy":"Ready";
+  var advice={"Ready":"Train as planned.","Go easy":"Keep today easy and short, or move the hard session.","Rest":"Take today off and check again tomorrow."}[level];
+  var last=runs[runs.length-1];
+  if(last)reasons.push("Last run "+(last.t===now?"was today.":plural(Math.round((now-last.t)/DAY),"day")+" ago."));
+  return {level:level,advice:advice,reasons:reasons,today:today};
+}
+function recoveryPage(){
+  var st=recoveryStatus(),all=checkins(),t=st.today||{},days=Object.keys(all).sort();
+  var color={"Ready":"var(--easy)","Go easy":"var(--tempo)","Rest":"var(--int)"}[st.level];
+  var cards=[card("Recovery today",'<span style="color:'+color+'">'+st.level+"</span>","",'<p class="advice">'+st.advice+"</p><ul class=\"reasons\">"+st.reasons.map(function(r){return "<li>"+r+"</li>";}).join("")+"</ul>"+(st.today?"":'<p class="note">Add your check-in for a better answer.</p>'),"Source: Strava runs"+(st.today?" and your check-in":"")+". A guide, not medical advice.")];
+  var sore=["Fresh","Slight","Some","Heavy","Very heavy"];
+  cards.push('<section class="card"><h2>Today\'s check-in</h2><form id="checkin" novalidate><label>Hours slept<input type="number" name="sleep" min="0" max="16" step="0.5" value="'+(t.sleep!=null?t.sleep:"")+'"></label><label>Resting heart rate, if you know it<input type="number" name="rhr" min="30" max="120" value="'+(t.rhr||"")+'"></label><label>Muscle soreness<select name="soreness"><option value="">Choose</option>'+sore.map(function(n,i){return '<option value="'+(i+1)+'"'+(t.soreness===i+1?" selected":"")+">"+n+"</option>";}).join("")+'</select></label><p class="note" id="checkin-msg" role="status">Saved only in this browser. If something hurts, see a professional.</p><button class="btn" type="submit">Save check-in</button></form></section>');
+  [["sleep","Sleep","hours","var(--accent)"],["rhr","Resting heart rate","bpm","var(--int)"]].forEach(function(k){
+    var pts=days.filter(function(d){return all[d][k[0]]!=null&&all[d][k[0]]!=="";}).slice(-30).map(function(d){return [day(d),all[d][k[0]]];});
+    if(pts.length>1)cards.push(card(k[1],pts[pts.length-1][1],k[2]+" on "+fd(pts[pts.length-1][0]),line(pts,{dots:true,color:k[3],yfmt:Math.round,xfmt:fd,tip:function(q){return fd(q[0])+": "+q[1]+" "+k[2];}}),"Source: your check-ins"));
+  });
+  if(D.recovery&&D.recovery.length)cards=cards.concat(parts(recovery).cards);
+  var head=st.level==="Ready"?"You look ready to train today.":st.level==="Go easy"?"Take it easy today.":"Today is a day to rest.";
+  return page("Recovery",head,'<div class="grid">'+cards.join("")+"</div>");
+}
+function saveCheckin(f){
+  var say=function(t){document.getElementById("checkin-msg").textContent=t;};
+  var sleep=f.sleep.value===""?null:+f.sleep.value,rhr=f.rhr.value===""?null:+f.rhr.value,soreness=+f.soreness.value||null;
+  if(sleep===null&&rhr===null&&soreness===null)return say("Fill in at least one answer.");
+  if(sleep!==null&&!(sleep>=0&&sleep<=16))return say("Hours slept should be from 0 to 16.");
+  if(rhr!==null&&!(rhr>=30&&rhr<=120))return say("Resting heart rate should be from 30 to 120.");
+  var all=checkins();all[iso(now)]={sleep:sleep,rhr:rhr,soreness:soreness};
+  localStorage.setItem("checkins",JSON.stringify(all));
+  redraw();
 }
 
 function todayPage(){
@@ -889,11 +951,12 @@ var TABS=[
   ["today","Today",'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M6 6l1 1M17 17l1 1M18 6l-1 1M7 17l-1 1"/>'],
   ["plan","Plan",'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
   ["progress","Progress",'<path d="M3 17l5-6 4 3 5-8 4 5"/><path d="M3 21h18"/>'],
-  ["runs","Runs",'<path d="M5 20V10M12 20V4M19 20v-7"/>']
+  ["runs","Runs",'<path d="M5 20V10M12 20V4M19 20v-7"/>'],
+  ["recovery","Recovery",'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']
 ];
 var PAGES={dashboard:dashPage,today:todayPage,plan:planPage,progress:progressPage,runs:logPage,analysis:analysis};
 if(live){PAGES.settings=settingsScreen;PAGES.setup=setupPage;}
-if(D.recovery&&D.recovery.length){PAGES.recovery=recovery;TABS.push(["recovery","Recovery",'<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>']);}
+PAGES.recovery=recoveryPage;
 var OLD={half:"progress",year:"progress",insights:"progress"};
 var nav=document.querySelector("nav"),view=document.getElementById("view"),tip=document.getElementById("tip"),gear=document.getElementById("gear"),current;
 nav.innerHTML=TABS.map(function(s){return '<button type="button" data-go="'+s[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+s[2]+"</svg>"+s[1]+"</button>";}).join("");
@@ -911,6 +974,9 @@ function show(){
 }
 function redraw(){var y=window.scrollY;show();window.scrollTo(0,y);}
 nav.addEventListener("click",function(e){var b=e.target.closest("button");if(b)location.hash=b.dataset.go;});
+view.addEventListener("submit",function(e){
+  if(e.target.id==="checkin"){e.preventDefault();saveCheckin(e.target);}
+});
 view.addEventListener("click",function(e){
   var t=e.target.closest("a.tile");if(t&&t.dataset.tab)progressTab=t.dataset.tab;
   var b=e.target.closest("button");if(!b)return;
@@ -972,7 +1038,7 @@ view.addEventListener("click",function(e){
   if(act==="logout"){
     fetch("/api/logout",{method:"POST"}).then(function(r){
       if(!r.ok)throw 0;
-      sessionStorage.clear();localStorage.removeItem("prefs");location.replace("/");
+      sessionStorage.clear();localStorage.removeItem("prefs");localStorage.removeItem("checkins");location.replace("/");
     }).catch(function(){e.target.textContent="Could not disconnect. Try again.";});
   }
 });
