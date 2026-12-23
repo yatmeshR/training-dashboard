@@ -26,7 +26,7 @@ A new Strava app allows one athlete. Raise the limit on the same settings page t
 
 `/api/admin` shows the owner each runner's first name, last initial and last visit date. Entries are removed when a runner disconnects in Settings.
 
-1. In your Vercel project, open **Storage** and add an Upstash Redis database to the project. It adds its own environment variables.
+1. In your Vercel project, open **Storage** and add a Redis database to the project. It adds `REDIS_URL` itself.
 2. Add `ADMIN_PASSWORD` (12 characters or more, marked as sensitive) yourself. Never put it in a file.
 3. Deploy again. Open `/api/admin` and enter the password; any username will do.
 

@@ -8,3 +8,4 @@
 export*/
 # personal data stays on this computer
 data.js
+node_modules/

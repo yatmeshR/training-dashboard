@@ -1,26 +1,27 @@
 // The owner's private list of runners: first name, last initial and last visit, nothing else.
-// Kept in a Redis database reached over HTTPS (Vercel Storage, Upstash). Without one, this does nothing.
+// Kept in the Redis database named by REDIS_URL (Vercel Storage). Without one, this does nothing.
 const crypto = require("crypto");
+const { createClient } = require("redis");
 const { env } = require("./_lib");
 
 const LIST = "runners";
+const WAIT = 2000; // a slow database must not hold up the dashboard
 
-function store() {
-  const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-  return url && token ? { url, token } : null;
-}
-
-async function command(args) {
-  const db = store();
-  const r = await fetch(db.url, {
-    method: "POST",
-    headers: { Authorization: "Bearer " + db.token },
-    body: JSON.stringify(args),
-    signal: AbortSignal.timeout(2000), // a slow database must not hold up the dashboard
+// One short connection per request.
+async function withDatabase(work) {
+  const client = createClient({
+    url: process.env.REDIS_URL,
+    disableOfflineQueue: true,
+    socket: { connectTimeout: WAIT, reconnectStrategy: false },
+    commandOptions: { timeout: WAIT },
   });
-  if (!r.ok) throw new Error("Runner list: database answered " + r.status);
-  return (await r.json()).result;
+  client.on("error", () => {}); // failures reach the caller below
+  try {
+    await client.connect();
+    return await work(client);
+  } finally {
+    if (client.isOpen) client.destroy();
+  }
 }
 
 // The Strava ID is scrambled, so the list cannot be traced back to a Strava profile.
@@ -29,20 +30,20 @@ function entry(athlete) {
 }
 
 async function recordVisit(athlete) {
-  if (!store() || !athlete || !athlete.id) return;
+  if (!process.env.REDIS_URL || !athlete || !athlete.id) return;
   const initial = Array.from((athlete.lastname || "").trim())[0];
   const name = ((athlete.firstname || "").trim() + (initial ? " " + initial + "." : "")).slice(0, 60);
   try {
-    await command(["HSET", LIST, entry(athlete), JSON.stringify({ name, seen: new Date().toISOString() })]);
+    await withDatabase((db) => db.hSet(LIST, entry(athlete), JSON.stringify({ name, seen: new Date().toISOString() })));
   } catch (e) {
     console.error(e.message); // never log names
   }
 }
 
 async function forget(athlete) {
-  if (!store() || !athlete || !athlete.id) return;
+  if (!process.env.REDIS_URL || !athlete || !athlete.id) return;
   try {
-    await command(["HDEL", LIST, entry(athlete)]);
+    await withDatabase((db) => db.hDel(LIST, entry(athlete)));
   } catch (e) {
     console.error(e.message);
   }
@@ -50,10 +51,8 @@ async function forget(athlete) {
 
 // Newest visit first.
 async function list() {
-  const flat = (await command(["HGETALL", LIST])) || [];
-  const rows = [];
-  for (let i = 1; i < flat.length; i += 2) rows.push(JSON.parse(flat[i]));
-  return rows.sort((a, b) => (a.seen < b.seen ? 1 : -1));
+  const all = await withDatabase((db) => db.hGetAll(LIST));
+  return Object.values(all).map((v) => JSON.parse(v)).sort((a, b) => (a.seen < b.seen ? 1 : -1));
 }
 
-module.exports = { recordVisit, forget, list, ready: () => !!store() };
+module.exports = { recordVisit, forget, list, ready: () => !!process.env.REDIS_URL };
