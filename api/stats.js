@@ -1,5 +1,6 @@
-// Reads the signed-in athlete's data from Strava and shapes it for the dashboard. Nothing is saved.
+// Reads the signed-in athlete's data from Strava and shapes it for the dashboard. Runs are not saved; see _runners.js for the one record that is.
 const { SESSION, cookie, json, samples, session } = require("./_lib");
+const { recordVisit } = require("./_runners");
 
 const API = "https://www.strava.com/api/v3";
 const DETAIL_RUNS = 15; // best efforts need one request per run, so only the latest are read
@@ -55,6 +56,7 @@ module.exports = async (req, res) => {
     // Last calendar year as well, so recent weeks and the year review survive 1 January.
     const after = Date.UTC(year - 1, 0, 1) / 1000 - 86400;
     const [athlete, zones] = await Promise.all([get("/athlete"), optional(get("/athlete/zones"))]);
+    await recordVisit(athlete);
 
     let raw = [];
     for (let page = 1; page <= 10; page++) {

@@ -682,7 +682,7 @@ function settingsScreen(){
   var goalField='<label>What are you training for?<select name="goal">'+options+'</select></label><label id="ultra"'+(isPreset?" hidden":"")+'>Ultra distance in km<input type="number" name="ultraKm" min="43" max="500" step="0.1" value="'+(isPreset?80:g.distanceKm)+'"></label>';
   return screen("Set your goal, target and run days.",[
     '<section class="card"><h2>Your training</h2><form id="prefs" novalidate>'+goalField+'<label>Weekly target in km<input type="number" name="weeklyKm" min="5" max="200" required value="'+g.weeklyKm+'"></label><div><label>Run days</label><div class="days">'+boxes+'</div></div><label>Race date, if you have one<input type="date" name="raceDate" value="'+esc(g.raceDate||"")+'"></label><label>Target time, if you have one<input type="text" name="goalTime" maxlength="12" value="'+esc(g.goalTime||"")+'"></label><div class="days" id="times">'+timeChips(g.distanceKm)+'</div><p class="note" id="prefs-msg">The last day you tick is your long run.</p><button class="btn" type="submit">Save</button></form></section>',
-    '<section class="card"><h2>Your Strava connection</h2><p class="note">Signed in as '+esc(D.athlete.firstName)+'. Your data is read from Strava when you open the page and kept only in this browser.</p><button class="btn quiet" type="button" data-act="reload">Get latest from Strava</button><button class="btn quiet" type="button" data-act="logout">Disconnect Strava</button></section>'
+    '<section class="card"><h2>Your Strava connection</h2><p class="note">Signed in as '+esc(D.athlete.firstName)+'. Your runs are read from Strava when you open the page and kept only in this browser. Your first name, last initial and last visit date are kept on our server until you disconnect.</p><button class="btn quiet" type="button" data-act="reload">Get latest from Strava</button><button class="btn quiet" type="button" data-act="logout">Disconnect Strava</button></section>'
   ]);
 }
 
@@ -1058,7 +1058,7 @@ function welcome(problem){
   var errors={denied:"Strava access was not approved.",expired:"That sign-in took too long. Please try again.",scope:"Please leave the activity permission ticked, or there is nothing to show.",full:"This app has no free places for new runners right now.",signin:"Strava sign-in did not work. Please try again."};
   message("Your running, on the way to your next race.",
     (errors[problem]?'<p class="alert">'+errors[problem]+"</p>":"")+
-    "<p>Connect Strava to see your week, your runs, a run analysis and your year. Train for 5 km, 10 km, a half or full marathon, 50 km or an ultra.</p><ul><li>Only you see your data. It is read when you open the page and is not stored on a server.</li><li>The start and end of your route are removed before it is shown.</li><li>You can disconnect at any time in Settings.</li></ul>",connect);
+    "<p>Connect Strava to see your week, your runs, a run analysis and your year. Train for 5 km, 10 km, a half or full marathon, 50 km or an ultra.</p><ul><li>Only you see your runs. They are read when you open the page and are not stored on a server.</li><li>We keep your first name, last initial and last visit date to run the service. Disconnecting removes them.</li><li>The start and end of your route are removed before it is shown.</li><li>You can disconnect at any time in Settings.</li></ul>",connect);
 }
 
 /* a suggested four weeks, built from the runner's own recent distances */
